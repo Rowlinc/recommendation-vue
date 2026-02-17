@@ -1,0 +1,121 @@
+<template>
+    <el-container class="student-container">
+        <!-- 左侧导航 -->
+        <el-aside class="sidebar">
+            <el-menu :default-active="activeMenu" @select="handleMenuSelect">
+                <el-menu-item index="apply">
+                    <el-icon><Document /></el-icon>
+                    <span>申请管理</span>
+                </el-menu-item>
+                <el-menu-item index="profile">
+                    <el-icon><User /></el-icon>
+                    <span>个人信息</span>
+                </el-menu-item>
+            </el-menu>
+        </el-aside>
+
+        <!-- 主内容区 -->
+        <el-main class="main-content">
+            <!-- 使用 router-view 替代条件渲染 -->
+            <router-view></router-view>
+        </el-main>
+    </el-container>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Document, User } from '@element-plus/icons-vue'
+import { StudentService } from '@/services/StudentService'
+
+//获取路由信息
+const route = useRoute()
+//执行路由操作
+const router = useRouter()
+
+const { data: rootNodes, suspense: getRootNodes } = StudentService.getRootNodeService()
+await getRootNodes()
+
+const initRootNodeId = ref(rootNodes.value![0]?.rootNodeId || '')
+
+const initRoute = () => {
+    if (!route.params.rootNodeId && initRootNodeId.value) {
+        router.push({
+            name: 'student-apply',
+            params: {
+                rootNodeId: initRootNodeId.value
+            }
+        })
+    }
+}
+initRoute()
+
+// 根据当前路由计算激活的菜单
+const activeMenu = computed(() => {
+    if (route.path.endsWith('apply')) {
+        return 'apply'
+    } else if (route.path.endsWith('profile')) {
+        return 'profile'
+    }
+    return 'apply' // 默认
+})
+
+// 菜单选择处理
+const handleMenuSelect = (index: string) => {
+    if (!index) return
+    switch (index) {
+        case 'apply':
+            // 如果是申请管理，跳转到默认节点
+            if (route.params.rootNodeId) {
+                // 保持当前节点
+                router.push(`/student/rootNode/${route.params.rootNodeId}/apply`)
+            } else if (rootNodes.value) {
+                // 没有节点，跳转到申请首页
+                router.push(`/student/rootNode/${rootNodes.value[0]?.rootNodeId}/apply`)
+            } else {
+                router.push('/student/rootNode/apply')
+            }
+            break
+        case 'profile':
+            router.push('/student/profile')
+            break
+        default:
+            router.push('/student/rootNode/apply')
+            break
+    }
+}
+</script>
+
+<style scoped>
+.student-container {
+    height: 90vh;
+}
+
+.sidebar {
+    padding-top: 5vh;
+    width: var(--left-nav-width);
+    background-color: var(--main-theme-color);
+}
+
+.el-menu-item {
+    background-color: var(--main-theme-color);
+    color: white;
+    height: 56px;
+    line-height: 56px;
+}
+
+.el-menu-item:hover {
+    background-color: var(--main-theme-change-color);
+}
+
+.el-menu-item.is-active {
+    background-color: var(--main-theme-change-color);
+    color: white;
+}
+
+.main-content {
+    padding: 20px;
+    background-color: #f5f7fa;
+    overflow: auto;
+}
+</style>
