@@ -1,15 +1,11 @@
 <template>
-    <el-row class="header-row" vertical-align="middle">
-        <el-col :span="1" @click="backToMainPage" class="col-back">
-            <House />
-        </el-col>
-        <!-- 基于权限加载功能栏 -->
-        <el-col :span="20">
-            <component :is="menuComponent" />
+    <el-row class="header-row">
+        <el-col :span="21" @click="backToMainPage" class="col-back">
+            <el-icon :style="{cursor:'pointer'}"><House /></el-icon>
         </el-col>
         <!-- 工具栏 -->
         <el-col :span="3" class="col-dropdown">
-            <div class="col-div">
+            <div>
                 <el-dropdown trigger="click" @command="toUtils" class="dropdown">
                     <span>个人中心</span>
                     <template #dropdown>
@@ -31,21 +27,11 @@
 
 <script lang="ts" setup>
 import router from '@/router'
-import { defineAsyncComponent, type Component } from 'vue'
 import { CommonService } from '@/services/CommonService'
 import * as consty from '@/services/Const'
 import { House } from '@element-plus/icons-vue'
 
 const role = CommonService.getRole()
-
-let menuComponent: Component
-if (role === consty.TEACHER) {
-    menuComponent = defineAsyncComponent(() => import('./teacher/IndexView.vue'))
-} else if (role === consty.STUDENT) {
-    menuComponent = defineAsyncComponent(() => import('./student/IndexView.vue'))
-} else if (role === consty.COADMIN) {
-    menuComponent = defineAsyncComponent(() => import('./collegeAdmin/IndexView.vue'))
-}
 const backToMainPage = () => {
     if (role === consty.TEACHER) {
         router.push('/teacher')
@@ -82,6 +68,7 @@ const toUtils = (util: string) => {
 }
 .col-back {
     color: white;
+    font-size: 35px;
     padding: 10px;
 }
 .col-dropdown {
@@ -93,15 +80,5 @@ const toUtils = (util: string) => {
 .dropdown {
     font-size: large;
     color: white;
-}
-
-.logout-icon {
-    color: rgb(235, 241, 234);
-}
-
-.logout-icon:hover {
-    cursor: pointer;
-    color: #14a5ee;
-    transition: color 0.2s ease-in-out;
 }
 </style>

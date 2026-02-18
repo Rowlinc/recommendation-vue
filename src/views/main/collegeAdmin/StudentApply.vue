@@ -1,5 +1,6 @@
 <template>
     <div class="student-apply-container">
+        <el-button type="warning" @click="returnToMajor" :style="{'margin-bottom':'10px'}">返回</el-button>
         <div v-if="studentAllMessage">
             <el-card class="final-submit-container">
                 <el-row>
@@ -58,21 +59,32 @@
                 <el-card :style="{ 'margin-bottom': '10px' }">
                     <div :style="{ 'padding-bottom': '10px' }">分数规则评定为:</div>
                     <div
-                        v-for="(rule, index) in activeRules"
+                        v-for="(rule, index) in rules"
                         :key="index"
                         :style="{ 'padding-bottom': '10px' }">
-                        {{ rule }}
+                        {{ rule.name }}
+                        <el-input-number
+                        v-model="arr[index]"
+                        :min="0"
+                        :max="100"
+                        :step="0.01"
+                        :precision="2"
+                        />
+                        *{{ rule.proportion }}{{ `(${rule.description})` }}
                     </div>
+                    <div :style="{color:'red'}">所有申请项总分为:{{ activeSumCourse }}</div>
+                    <div :style="{color:'red'}">加权分数为:{{ studentAndAppliesAndDocs?.course }}</div>
                 </el-card>
+                <div>总分为:{{ sumScore }}</div>
                 <el-form :model="finalScoreForm">
-                    <el-form-item label="核验分数" prop="score" required>
+                    <!-- <el-form-item label="核验分数" prop="score" required>
                         <el-input-number
                             v-model="finalScoreForm.score"
                             :min="0"
                             :max="100"
                             :step="0.01"
                             :precision="2" />
-                    </el-form-item>
+                    </el-form-item> -->
                     <el-form-item label="审核意见" prop="comment">
                         <el-input
                             v-model="finalScoreForm.comment"
@@ -120,7 +132,7 @@
                         color: 'red',
                         padding: '20px'
                     }">
-                    tips:请注意查看学生提交材料数量是否超过限项
+                    tips:请注意查看学生提交材料数量是否超过限项,得分是否超过限分
                 </div>
             </div>
 
@@ -216,7 +228,7 @@
 </template>
 <script setup lang="ts">
 import { CollegeAdminService } from '@/services/CollegeAdminService'
-import type { ApplyScoreDTO, TreeNode, VerifiedReq } from '@/types'
+import { type StudentResp, type ApplyScoreDTO, type TreeNode, type VerifiedReq } from '@/types'
 import { ref, computed, toRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { User, InfoFilled } from '@element-plus/icons-vue'
@@ -231,9 +243,10 @@ const router = useRouter()
 const activeBroadId = toRef(() => route.params.broadId as string)
 watch(activeBroadId, (newValue, oldValue) => {
     if (!oldValue) return
-    router.push(`/college-admin/${newValue}/student`)
+    router.push(`/college-admin/${newValue}/major`)
 })
 const activeStudentId = toRef(() => route.params.studentId as string)
+const activeMajorId = toRef(()=>route.params.majorId as string)
 const activeNodeId = ref('')
 const activeNode = ref<TreeNode>({})
 const { data: nodes } = CollegeAdminService.getNodesInBroad(
@@ -248,16 +261,17 @@ const { data: studentAllMessage } = CommonService.findStudentAllMessage(
     activeStudentId.value,
     toRef(!!activeStudentId.value)
 )
+const { data: students }=CollegeAdminService.getAllStudentsInMajor(activeMajorId.value,!!activeMajorId.value)
 const { data: rules } = CollegeAdminService.findRules(activeBroadId.value, !!activeBroadId.value)
 const { mutateAsync: changeStatusF } = CollegeAdminService.changeStatus(activeStudentId.value)
 const { mutateAsync: submitApplyF } = CollegeAdminService.submitApply()
 const { mutateAsync: toUnverifiedF } = CollegeAdminService.changeVerified()
 const { mutateAsync: finalScoreF } = CollegeAdminService.finalScore()
 
-const activeRules = computed(() => {
-    if (!rules.value?.length) return
-    return rules.value?.map((item) => `${item.name}*${item.proportion} (${item.description})`)
-})
+// const activeRules = computed(() => {
+//     if (!rules.value?.length) return
+//     return rules.value?.map((item) => `${item.name}*${item.proportion} (${item.description})`)
+// })
 const treePropConfig = {
     label: 'name',
     children: 'children'
@@ -267,6 +281,23 @@ const activeApplyAndDocs = computed(() =>
         (item) => item.apply?.nodeId === activeNodeId.value
     )
 )
+
+//返回本专业学生列表
+const returnToMajor = () => {
+    if(!activeMajorId.value)return
+    router.push(`/college-admin/${activeBroadId.value}/major/${activeMajorId.value}/student`)
+}
+
+//计算总成绩
+const arr=ref(new Array<number>(rules.value?.length||0))
+const sumScore=computed(()=>{
+    if(!arr.value.length)return 0
+    let sum=0
+    for(let i=0; i<arr.value.length;i++){
+        sum+=arr.value[i]!*(rules.value![i]?.proportion||0)
+    }
+    return Number(sum.toFixed(2))
+})
 
 //若尚未评审完所有
 const finalScoreDisabled = computed(() => {
@@ -385,21 +416,48 @@ const handleToUnverifiedConfirm = async () => {
     createElNotificationSuccess('修改完成')
 }
 //终审裁定
+const activeSumCourse=computed(()=>{
+    let sum=0
+    if(!studentAndAppliesAndDocs.value)return 0
+    studentAndAppliesAndDocs.value.applyAndDocs?.forEach(item=>{
+        if(!item.apply?.course)item.apply!.course=0
+        sum=sum+item.apply!.course
+    })
+    return sum
+})
 const showFinalScoreDialog = ref(false)
 const finalScoreForm = ref<VerifiedReq>({})
 const handleFinalScore = () => {
+    let able=true
+    studentAndAppliesAndDocs.value?.applyAndDocs?.forEach(item=>{
+        if(item.apply?.status===REVIEWING){
+            createMessageDialog('该学生有申请项未打分,请先打分完毕再进行终审')
+            able=false
+            return
+        }
+    })
+    if(activeSumCourse.value>100){
+        createMessageDialog('申请项总分大于100,请修改评分!')
+        return
+    }
     Object.assign(finalScoreForm.value, {
         id: activeStudentId.value,
         score: 0,
         comment: ''
     })
-    showFinalScoreDialog.value = true
+    arr.value=new Array(rules.value?.length)
+    showFinalScoreDialog.value = able
 }
 const handleFinalScoreCancel = () => {
     Object.assign(finalScoreForm.value, {})
     showFinalScoreDialog.value = false
 }
 const handleFinalScoreConfirm = async () => {
+    finalScoreForm.value.score=sumScore.value
+    if(!sumScore.value){
+        createMessageDialog('请填写各项成绩')
+        return
+    }
     if (!activeStudentId.value) {
         createMessageDialog('未找到学生id,请刷新重试')
         Object.assign(finalScoreForm.value, {})
@@ -408,7 +466,21 @@ const handleFinalScoreConfirm = async () => {
     }
     if (!finalScoreForm.value.score) finalScoreForm.value.score = 0
     try {
-        await finalScoreF(finalScoreForm.value)
+        const student=ref<StudentResp>({})
+        Object.assign(student.value,{
+            id: finalScoreForm.value.id,
+            score: finalScoreForm.value.score,
+            comment: finalScoreForm.value.comment,
+            verified: VERIFIED
+        })
+        const newStudents=students.value?.filter(item=>item.verified===VERIFIED)
+        newStudents?.push(student.value)
+        newStudents?.sort((a,b)=>{
+        if(a.score!==b.score)return b.score!-a.score!
+        return b.course!-a.course!
+    })
+
+        await finalScoreF(newStudents||[])
     } finally {
         Object.assign(finalScoreForm.value, {})
         showFinalScoreDialog.value = false
@@ -507,7 +579,7 @@ const handleFinalScoreConfirm = async () => {
 }
 
 .doc-name:hover {
-    color: rgb(24, 156, 217);
+    color: var(--name-hover-color);
     cursor: pointer;
 }
 </style>

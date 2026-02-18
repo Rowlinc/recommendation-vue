@@ -1,8 +1,27 @@
 <template>
     <div class="student-management-container">
+        <el-button-group class="show-student-btn">
+            <el-button
+                size="small"
+                type="danger"
+                @click="showUnverified = true"
+                :style="buttonType_unverified">
+                未核定
+            </el-button>
+            <el-button
+                size="small"
+                type="primary"
+                @click="showUnverified = false"
+                :style="buttonType_verified">
+                已核定
+            </el-button>
+        </el-button-group>
         <el-card v-for="(student, index) in activeStudents" :key="index" class="student-card">
             <el-row>
-                <el-col :span="7">
+                <el-col :span="1">
+                    <div>{{ index+1 }}</div>
+                </el-col>
+                <el-col :span="6">
                     <div class="student-name" @click.stop="toStudentApply(student.id || '')">
                         <div>
                             <el-icon><User /></el-icon>
@@ -24,27 +43,55 @@
 </template>
 <script setup lang="ts">
 import { CollegeAdminService } from '@/services/CollegeAdminService'
-import { toRef } from 'vue'
+import { computed, ref, toRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { User } from '@element-plus/icons-vue'
 import { UNVERIFIED, VERIFIED } from '@/services/Const'
 const route = useRoute()
 const router = useRouter()
 const activeBroadId = toRef(() => route.params.broadId as string)
-const { data: activeStudents, suspense: getStudents } = CollegeAdminService.getAllStudents(
-    activeBroadId,
-    !!activeBroadId.value
+const activeMajorId=toRef(()=>route.params.majorId as string)
+const { data: students, suspense: getStudents } = CollegeAdminService.getAllStudentsInMajor(
+    activeMajorId,
+    !!activeMajorId.value
 )
 await getStudents()
-// const activeStudents = computed(() => {
-//     if (!students.value) return []
-//     return [...students.value]
-activeStudents.value!.sort((a, b) => {
-    if (a.verified === VERIFIED && b.verified === UNVERIFIED) return 1
-    if (a.verified === UNVERIFIED && b.verified === VERIFIED) return -1
-    return 0
-})
+// students.value!.sort((a, b) => {
+//     if (a.verified === VERIFIED && b.verified === UNVERIFIED) return 1
+//     if (a.verified === UNVERIFIED && b.verified === VERIFIED) return -1
+//     return 0
 // })
+
+//*审核/未审核
+const showUnverified=ref(true)
+const students_unverified=computed(()=>{
+    if(!students.value)return []
+    return students.value.filter(item=>item.verified===UNVERIFIED).sort((a,b)=>{
+        return b.course!-a.course!
+    })
+})
+const students_verified=computed(()=>{
+    if(!students.value)return []
+    return students.value.filter(item=>item.verified===VERIFIED).sort((a,b)=>{
+        if(a.score!==b.score)return b.score!-a.score!
+        return b.course!-a.course!
+    })
+})
+const activeStudents=computed(()=>{
+    if(showUnverified.value===true)return students_unverified.value
+    return students_verified.value
+})
+const buttonType_unverified = computed(() => {
+    if (showUnverified.value) return { opacity: 1 }
+    else return { opacity: 0.5 }
+})
+const buttonType_verified = computed(() => {
+    if (showUnverified.value) return { opacity: 0.5 }
+    else return { opacity: 1 }
+})
+watch([activeBroadId,activeMajorId], () => {
+    showUnverified.value = true
+})
 
 //*进入申请核查组件
 const toStudentApply = (studentId: string) => {
@@ -56,6 +103,12 @@ const toStudentApply = (studentId: string) => {
 .student-management-container {
     padding-top: 20px;
 }
+.show-student-btn{
+    position: fixed;
+    top: 110px;
+    right: 60px;
+    z-index: 1001;
+}
 .student-card {
     margin-bottom: 10px;
     padding-left: 20px;
@@ -65,7 +118,7 @@ const toStudentApply = (studentId: string) => {
     align-items: center;
 }
 .student-name:hover {
-    color: rgb(24, 156, 217);
+    color: var(--name-hover-color);
     cursor: pointer;
 }
 </style>

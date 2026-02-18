@@ -87,32 +87,15 @@ const routes = [
                         component: () => import('@/views/main/collegeAdmin/TeacherManagement.vue')
                     },
                     {
-                        path: 'student',
-                        name: 'studnet-management',
+                        path: 'major/:majorId/student',
+                        name: 'student-management',
                         component: () => import('@/views/main/collegeAdmin/StudentManagement.vue')
-                        // children: [
-                        //     {
-                        //         path: '',
-                        //         redirect: '/college-admin/student'
-                        //     },
-                        //     {
-                        //         path: ':studentId/apply',
-                        //         name: 'student-apply',
-                        //         component: () =>
-                        //             import('@/views/main/collegeAdmin/StudentApply.vue')
-                        //     }
-                        // ]
                     },
                     {
-                        path: 'student/:studentId/apply',
-                        name: 'college-damin-student-apply',
+                        path: 'major/:majorId/student/:studentId/apply',
+                        name: 'college-admin-student-apply',
                         component: () => import('@/views/main/collegeAdmin/StudentApply.vue')
                     },
-                    // {
-                    //     path: 'student/:studentId?/apply/:applyId?/doc',
-                    //     name: 'student-apply-doc',
-                    //     component: ()=>import('')
-                    // }
                     {
                         path: 'reset',
                         name: 'reset-password',
@@ -121,10 +104,31 @@ const routes = [
                 ]
             },
             {
-                path: 'teacher',
+                path: 'teacher/:broadId?',
                 name: 'teacher',
                 component: () => import('@/views/main/teacher/IndexView.vue'),
-                meta: { roles: [consty.TEACHER] }
+                meta: { roles: [consty.TEACHER] },
+                children: [
+                    {
+                        path: '',
+                        redirect: '/teacher/major'
+                    },
+                    {
+                        path: 'major',
+                        name: 'teacher-major-management',
+                        component: () => import('@/views/main/teacher/MajorManagement.vue')
+                    },
+                    {
+                        path: 'major/:majorId/student',
+                        name: 'teacher-student-management',
+                        component: () => import('@/views/main/teacher/StudentManagement.vue')
+                    },
+                    {
+                        path: 'major/:majorId/student/:studentId/apply',
+                        name: 'teacher-student-apply',
+                        component: () => import('@/views/main/teacher/StudentApply.vue')
+                    },
+                ]
             }
         ]
     },

@@ -1,5 +1,4 @@
 <template>
-    <!-- <div class="rule-management"> -->
     <div class="content-container">
         <!-- 左侧指标点部分 -->
         <div class="left-panel">
@@ -270,7 +269,6 @@
             </ChangeConfirm>
         </div>
     </div>
-    <!-- </div> -->
 </template>
 
 <script setup lang="ts">
@@ -631,7 +629,6 @@ const handleChangeNodeConfirm = async () => {
 
 .rules-list {
     display: grid;
-    /* grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); */
     gap: 20px;
     margin-bottom: 20px;
 }

@@ -21,11 +21,10 @@ import {
     type StudentForShowDTO,
     type NodeForShowDTO,
     type ApplyScoreDTO,
-    type VerifiedReq
 } from '@/types'
 import { useDelete, useGet, usePost, usePut } from '@/axios'
 import { queryCacheName } from '@/tanstackQuery/Const'
-import type { MaybeRefOrGetter, Ref } from 'vue'
+import { toValue, type MaybeRefOrGetter, type Ref } from 'vue'
 
 const addPreUrlCollegeAdm = (url: string) => `college-admins/${url}`
 
@@ -33,8 +32,8 @@ export class CollegeAdminService {
     //获取学院的所有大类和专业
     static getBroadsAndMajors = (collegeId: string) => {
         return useQuery({
-            queryKey: [queryCacheName.broad.broadsAndMajors, collegeId],
-            queryFn: () => useGet<BroadAndMajors[]>(addPreUrlCollegeAdm('select-broads-majors')),
+            queryKey: [queryCacheName.college.broadsAndMajors, collegeId],
+            queryFn: () => useGet<BroadAndMajors[]>(addPreUrlCollegeAdm('list-broads-majors')),
             placeholderData: []
         })
     }
@@ -43,7 +42,7 @@ export class CollegeAdminService {
     static getBroadsAndTeachers = (collegeId: string) => {
         return useQuery({
             queryKey: [queryCacheName.broad.broadsAndTeachers, collegeId],
-            queryFn: () => useGet<BroadAndTeachers[]>(addPreUrlCollegeAdm('select-broads-teachers'))
+            queryFn: () => useGet<BroadAndTeachers[]>(addPreUrlCollegeAdm('list-broads-teachers'))
         })
     }
 
@@ -137,7 +136,7 @@ export class CollegeAdminService {
         return useMutation({
             mutationFn: (insertBroadDTO: InsertBroadDTO) =>
                 usePost(addPreUrlCollegeAdm('insert-broad'), insertBroadDTO),
-            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.broad.broadsAndMajors] })
+            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
 
@@ -158,7 +157,7 @@ export class CollegeAdminService {
         return useMutation({
             mutationFn: (changeMajorDTO: ChangeMajorDTO) =>
                 usePost(addPreUrlCollegeAdm('change-major-name'), changeMajorDTO),
-            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.broad.broadsAndMajors] })
+            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
 
@@ -168,7 +167,7 @@ export class CollegeAdminService {
         return useMutation({
             mutationFn: (broadId: string) =>
                 useDelete(addPreUrlCollegeAdm(`delete-broad/${broadId}`)),
-            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.broad.broadsAndMajors] })
+            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
 
@@ -178,7 +177,7 @@ export class CollegeAdminService {
         return useMutation({
             mutationFn: (majorId: string) =>
                 useDelete(addPreUrlCollegeAdm(`delete-major/${majorId}`)),
-            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.broad.broadsAndMajors] })
+            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
 
@@ -188,7 +187,7 @@ export class CollegeAdminService {
         return useMutation({
             mutationFn: (insertMajor: InsertMajorDTO) =>
                 usePost(addPreUrlCollegeAdm('insert-major'), insertMajor),
-            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.broad.broadsAndMajors] })
+            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
 
@@ -198,7 +197,7 @@ export class CollegeAdminService {
         return useMutation({
             mutationFn: (insertTeacher: InsertTeacherDTO) =>
                 usePost(addPreUrlCollegeAdm('insert-teacher-to-broad'), insertTeacher),
-            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.broad.broadsAndMajors] })
+            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
 
@@ -244,17 +243,28 @@ export class CollegeAdminService {
     }
 
     //获取某个大类下的所有学生信息
-    static getAllStudents = (broadId: Ref<string>, enabled: boolean) => {
+    static getAllStudentsInBroad = (broadId: Ref<string>, enabled: boolean) => {
         return useQuery({
             queryKey: [queryCacheName.student.studentsInBroad, broadId],
             queryFn: () =>
-                useGet<StudentResp[]>(addPreUrlCollegeAdm(`find-students/${broadId.value}`)),
+                useGet<StudentResp[]>(addPreUrlCollegeAdm(`find-students-in-broad/${broadId.value}`)),
             placeholderData: [],
             enabled: enabled
         })
     }
 
-    //根据大类id获取节点树
+    //获取某个专业下所有的学生信息
+    static getAllStudentsInMajor = (majorId: MaybeRefOrGetter<string>, enabled: boolean) => {
+        return useQuery({
+            queryKey: [queryCacheName.student.studentsInMajor, toValue(majorId)],
+            queryFn: () =>
+                useGet<StudentResp[]>(addPreUrlCollegeAdm(`find-students-in-major/${toValue(majorId)}`)),
+            placeholderData: [],
+            enabled: enabled
+        })
+    }
+
+    //根据大类id获取指标点树
     static getNodesInBroad = (broadId: string, enabled: boolean) => {
         return useQuery({
             queryKey: [queryCacheName.broad.nodesInBroad, broadId],
@@ -336,8 +346,8 @@ export class CollegeAdminService {
     //进行终审裁定
     static finalScore = () => {
         return useMutation({
-            mutationFn: (verifiedReq: VerifiedReq) =>
-                usePost(addPreUrlCollegeAdm('final-score'), verifiedReq)
+            mutationFn: (studentResps:StudentResp[]) =>
+                usePost(addPreUrlCollegeAdm('final-score'), studentResps)
         })
     }
 

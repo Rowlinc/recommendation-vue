@@ -41,7 +41,7 @@
                 v-model="showChangeBroadDialog"
                 :cancel_func="handleChangeBroadCancel"
                 :confirm_func="handleChangeBroadConfirm">
-                <el-form :model="changeBroadForm">
+                <el-form ref="changeBroadFormRef" :model="changeBroadForm">
                     <el-form-item prop="name" label="大类名称:">
                         <el-input
                             v-model="changeBroadForm.name"
@@ -83,7 +83,6 @@
                         @tab-click="handleTabClick">
                         <el-tab-pane name="majorManagement" label="专业管理"></el-tab-pane>
                         <el-tab-pane name="ruleManagement" label="规则管理"></el-tab-pane>
-                        <el-tab-pane name="studentManagement" label="学生评审"></el-tab-pane>
                         <el-tab-pane name="teacherManagement" label="导员管理"></el-tab-pane>
                         <el-tab-pane name="resetPassword" label="重置用户密码"></el-tab-pane>
                     </el-tabs>
@@ -153,6 +152,7 @@ watch(currentBroadIdR, (newBroadId) => {
 const showDeleteBroadDialog = ref(false)
 const deleteBroadId = ref('')
 const showChangeBroadDialog = ref(false)
+const changeBroadFormRef=ref()
 const changeBroadForm = ref<ChangeBroadDTO>({})
 const handleBroadChange = (command: { action: string; broadId: string }) => {
     switch (command.action) {
@@ -185,45 +185,48 @@ const handleDeleteBroadConfirm = async () => {
 
 //*修改大类名字
 const handleChangeBroadCancel = () => {
+    changeBroadFormRef.value.resetFields()
     Object.assign(changeBroadForm, {})
     showChangeBroadDialog.value = false
 }
 const handleChangeBroadConfirm = async () => {
     if (!changeBroadForm.value.id) {
-        createMessageDialog('请先选择大类!')
+        createMessageDialog('未获取到大类id,请刷新重试!')
+        changeBroadFormRef.value.resetFields()
         Object.assign(changeBroadForm, {})
         showChangeBroadDialog.value = false
         return
     }
     const result = validator.checkName(changeBroadForm.value.name, 15)
     if (!result.value.is_pass) {
-        createMessageDialog(result.value.error_message || '未知错误')
+        createMessageDialog(result.value.error_message!)
         return
     }
     try {
         await changeBroadF(changeBroadForm.value)
     } finally {
+        changeBroadFormRef.value.resetFields()
         Object.assign(changeBroadForm, {})
         showChangeBroadDialog.value = false
     }
-    createElNotificationSuccess('修改成功!')
+    createElNotificationSuccess('大类修改成功!')
 }
 
 //*添加大类
 const showAddBroadDialog = ref(false)
 const addBroadForm = ref<InsertBroadDTO>({})
 const handleBroadAdd = () => {
-    addBroadForm.value!.collegeId = userS.value?.teaAdmCollegeId
+    Object.assign(addBroadForm.value, {})
     showAddBroadDialog.value = true
 }
 const handleAddBroadCancel = () => {
-    Object.assign(addBroadForm, {})
+
     showAddBroadDialog.value = false
 }
 const handleAddBroadConfirm = async () => {
+    addBroadForm.value!.collegeId = userS.value?.teaAdmCollegeId
     if (!addBroadForm.value.collegeId) {
         createMessageDialog('请先选择学院!')
-        Object.assign(addBroadForm, {})
         showAddBroadDialog.value = false
         return
     }
@@ -235,7 +238,6 @@ const handleAddBroadConfirm = async () => {
     try {
         await insertBroadF(addBroadForm.value)
     } finally {
-        Object.assign(addBroadForm, {})
         showAddBroadDialog.value = false
     }
     createElNotificationSuccess('大类添加成功!')
@@ -247,9 +249,8 @@ const activeFunc = computed(() => {
         return 'majorManagement'
     } else if (route.path.endsWith('rule')) {
         return 'ruleManagement'
-    } else if (route.path.endsWith('student')) {
-        return 'studentManagement'
-    } else if (route.path.endsWith('teacher')) {
+    }
+    else if (route.path.endsWith('teacher')) {
         return 'teacherManagement'
     } else if (route.path.endsWith('reset')) {
         return 'resetPassword'
@@ -267,11 +268,6 @@ const handleTabClick = (tab: TabsPaneContext) => {
             path = currentBroadIdR.value
                 ? `/college-admin/${currentBroadIdR.value}/rule`
                 : '/college-admin/rule'
-            break
-        case 'studentManagement':
-            path = currentBroadIdR.value
-                ? `/college-admin/${currentBroadIdR.value}/student`
-                : '/college-admin/student'
             break
         case 'teacherManagement':
             path = currentBroadIdR.value

@@ -1,9 +1,10 @@
 <template>
-    <div class="login-form-container">
+    <div>
         <form class="login-form" @submit.prevent="handleLoginF()">
             <!-- 账号输入 -->
             <div class="form-group">
                 <label class="form-label" for="loginAccount">账号</label>
+                <div>
                 <input
                     type="text"
                     id="loginAccount"
@@ -11,8 +12,7 @@
                     :class="{ 'form-input--error': errorsR.account }"
                     v-model.trim="userLoginDTOR.account"
                     placeholder="示例：2023211444"
-                    maxlength="20"
-                    @blur="checkAccountF" />
+                    @blur="checkAccountF"/></div>
                 <p class="error-text" v-if="errorsR.account">{{ errorsR.account }}</p>
             </div>
 
@@ -36,7 +36,7 @@
             </div>
 
             <!-- 登录按钮 -->
-            <button type="submit" class="submit-btn" :disabled="Object.keys(errorsR).length > 0">
+            <button type="submit" class="submit-btn" >
                 <span v-if="isLoadingR">登录中...</span>
                 <span v-else>登录</span>
             </button>
@@ -100,7 +100,6 @@ const handleLoginF = async () => {
 .login-form {
     display: flex;
     flex-direction: column;
-    gap: 16px;
     align-items: center;
 }
 
@@ -108,13 +107,12 @@ const handleLoginF = async () => {
     width: 50%;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    margin-bottom: 10px;
 }
 
 .form-label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #374151;
+    font-size: 15px;
+    color: black;
 }
 
 .form-input {
@@ -139,12 +137,14 @@ const handleLoginF = async () => {
 
 .password-container {
     position: relative;
+    display: flex;
+    justify-content: space-between;
 }
 
 .password-icon {
     position: absolute;
     right: 14px;
-    top: 50%;
+    top: 22px;
     transform: translateY(-50%);
     color: #6b7280;
     cursor: pointer;
@@ -158,7 +158,7 @@ const handleLoginF = async () => {
 .error-text {
     font-size: 12px;
     color: #ef4444;
-    margin-top: -4px;
+    margin-top: 0px;
 }
 
 .submit-btn {

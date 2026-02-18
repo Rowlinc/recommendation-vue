@@ -5,15 +5,11 @@
             <el-col
                 v-for="major in activeMajors"
                 :key="major.id"
-                :xs="24"
-                :sm="12"
-                :md="8"
-                :lg="6"
-                :xl="4">
+                :span="6">
                 <el-card class="major-card">
                     <template #header>
                         <div class="card-header">
-                            <span>{{ major.name }}</span>
+                            <span @click="gotoStudent(major.id||'')" class="major-name">{{ major.name }}</span>
                             <el-button-group>
                                 <el-button
                                     type="danger"
@@ -81,7 +77,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute,useRouter } from 'vue-router'
 import { type FormInstance } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import type { ChangeMajorDTO, InsertMajorDTO } from '@/types'
@@ -93,6 +89,7 @@ import { validator } from '@/components/checkFormat/validator'
 
 const userS = useUserStore().userS
 const route = useRoute()
+const router=useRouter()
 
 // 数据查询
 const { data: broadsAndMajors, suspense: getAllBroads } = CollegeAdminService.getBroadsAndMajors(
@@ -117,6 +114,17 @@ const activeMajors = computed(() => {
         broadsAndMajors.value?.find((item) => item.broad?.id === activeBroadId.value)?.majors || []
     )
 })
+// const activeMajorId=ref('')
+// const initRoute = () => {
+//     if (!activeMajorId.value) return
+//     router.push({
+//         name: route.name,
+//         params: {
+//             majorId: activeMajorId.value
+//         }
+//     })
+// }
+// initRoute()
 
 //*添加专业
 const showAddMajorDialog = ref(false)
@@ -217,6 +225,14 @@ const handleChangeMajorConfirm = async () => {
     }
     createElNotificationSuccess('修改完成!')
 }
+
+
+
+
+
+const gotoStudent=(majorId:string)=>{
+    router.push(`/college-admin/${activeBroadId.value}/major/${majorId}/student`)
+}
 </script>
 
 <style scoped>
@@ -258,6 +274,10 @@ const handleChangeMajorConfirm = async () => {
     align-items: center;
 }
 
+.major-name:hover{
+    color: var(--name-hover-color);
+    cursor: pointer;
+}
 .card-content {
     font-size: 12px;
     color: #999;

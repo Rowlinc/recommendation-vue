@@ -219,14 +219,20 @@ const route = useRoute()
 const { data: broadsAndTeachers, suspense: getBroadsAndTeachers } =
     CollegeAdminService.getBroadsAndTeachers(userS.value?.teaAdmCollegeId || '')
 await getBroadsAndTeachers()
-const { data: allTeachers, suspense: getAllTeachers } = CollegeAdminService.getAllTeachers()
-await getAllTeachers()
+// const { data: allTeachers, suspense: getAllTeachers } = CollegeAdminService.getAllTeachers()
+// await getAllTeachers()
 const { mutateAsync: insertTeacherF } = CollegeAdminService.insertTeacher()
 const { mutateAsync: deleteTeacherInBroadF } = CollegeAdminService.deleteTeacherInBroad()
 const { mutateAsync: deleteTeacherF } = CollegeAdminService.deleteTeacher()
 const { mutateAsync: changeTeacherMessageF } = CollegeAdminService.changeTeacherMessage()
 
 //数据管理
+const allTeachers=computed(()=>{
+    if(!broadsAndTeachers.value)return []
+    const arr:TeacherDTO[]=[]
+    broadsAndTeachers.value.forEach(item=>arr.push(...item.teachers))
+    return arr
+})
 const showAllTeacher = ref(false)
 const activeBroadId = computed(() => {
     if (!route.params.broadId) return ''

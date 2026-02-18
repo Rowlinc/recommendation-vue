@@ -6,14 +6,17 @@ export const queryCacheName = {
         broadAndStudentOfTeacher: 'broadAndStudentOfTeacher',
         teachersInBroad: 'teachers_in_broad',
         teachersInCollege: 'teachers_in_college',
-        broadsAndRulesAndNodes: 'broads_rules_nodes'
+        broadsAndRulesAndNodes: 'broads_rules_nodes',
+        broadsAndMajors: 'broads_majors', //collegeId
     },
     broad: {
-        broadsAndMajors: 'broads_majors', //collegeId
         rulesAndNodes: 'rules_nodes', //broadId
         broadsAndTeachers: 'broads_teachers', //collegeId
         nodesInBroad: 'nodes_in_broad', //broadId
         rulesInBroad: 'rules_in_broad' //broadId
+    },
+    teacher: {
+        broadsAndMajors: 'broads_majors_of_teacher',//teacherID
     },
     student: {
         rootNodeAndApply: 'rootNodeAndApply',
@@ -22,6 +25,7 @@ export const queryCacheName = {
         basicMessage: 'userBasicMessage',
         studentApplyAndDocs: 'studentApplyAndDocs',
         studentsInBroad: 'students_in_broad', //broadId
+        studentsInMajor: 'students_in_major',//majorId
         studentAndAppliesAndDocs: 'student_applies_docs', //studentId
         student: 'student' //studentId
     }

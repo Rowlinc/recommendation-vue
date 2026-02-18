@@ -1,5 +1,5 @@
 <template>
-    <div class="center-container">
+    <div class="message-container">
         <el-card class="message-card">
             <template #header>
                 <span>用户信息</span>
@@ -18,7 +18,7 @@ import { useUserStore } from '@/stores/UserStore'
 const userS=useUserStore().userS
 </script>
 <style scoped>
-.center-container{
+.message-container{
     display: flex;
     align-items: center;
     justify-content: center;
