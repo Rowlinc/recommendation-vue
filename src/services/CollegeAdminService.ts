@@ -2,99 +2,67 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
     type RuleForShowDTO,
     type TreeNode,
-    type BroadMessage,
-    type InsertMajorDTO,
-    type InsertTeacherDTO,
     type UserBasicMessageDTO,
     type InsertNodeDTO,
-    type InsertBroadDTO,
     type InsertRuleDTO,
     type BroadAndMajors,
-    type ChangeBroadDTO,
-    type ChangeMajorDTO,
     type BroadAndTeachers,
-    type TeacherDTO,
-    type DeleteTeacherInBroadDTO,
     type ChangeTeacherDTO,
     type BroadAndRulesAndNodes,
     type StudentResp,
     type StudentForShowDTO,
     type NodeForShowDTO,
     type ApplyScoreDTO,
+    type AdminReq,
 } from '@/types'
 import { useDelete, useGet, usePost, usePut } from '@/axios'
 import { queryCacheName } from '@/tanstackQuery/Const'
-import { toValue, type MaybeRefOrGetter, type Ref } from 'vue'
+import { toValue, type MaybeRefOrGetter } from 'vue'
 
 const addPreUrlCollegeAdm = (url: string) => `college-admins/${url}`
 
 export class CollegeAdminService {
     //获取学院的所有大类和专业
-    static getBroadsAndMajors = (collegeId: string) => {
+    static listBroadsAndMajors = () => {
         return useQuery({
-            queryKey: [queryCacheName.college.broadsAndMajors, collegeId],
+            queryKey: [queryCacheName.college.broadsAndMajors],
             queryFn: () => useGet<BroadAndMajors[]>(addPreUrlCollegeAdm('list-broads-majors')),
             placeholderData: []
         })
     }
 
     //获取学院所有大类和对应导员的信息
-    static getBroadsAndTeachers = (collegeId: string) => {
+    static listBroadsAndTeachers = (collegeId: string) => {
         return useQuery({
             queryKey: [queryCacheName.broad.broadsAndTeachers, collegeId],
             queryFn: () => useGet<BroadAndTeachers[]>(addPreUrlCollegeAdm('list-broads-teachers'))
         })
     }
 
-    //获取学院所有导员信息
-    static getAllTeachers = () => {
-        return useQuery({
-            queryKey: [queryCacheName.college.teachersInCollege],
-            queryFn: () => useGet<TeacherDTO[]>(addPreUrlCollegeAdm('select-all-teachers'))
-        })
-    }
-
-    //获取某个大类的分数规则和指标点树
-    static getAllMessageByBroadId = (broadId: string) => {
-        return useQuery({
-            queryKey: [queryCacheName.broad.rulesAndNodes, broadId],
-            queryFn: async () => {
-                const rule = await useGet<RuleForShowDTO[]>(
-                    addPreUrlCollegeAdm(`select-rules/${broadId}`)
-                )
-                const node = await useGet<TreeNode[]>(
-                    addPreUrlCollegeAdm(`select-all-nodes/${broadId}`)
-                )
-                return { rule, node } as BroadMessage
-            },
-            placeholderData: {}
-        })
-    }
-
     //获取学院所有大类及其对应分数规则和指标点树
-    static getAllBroadsAndRulesAndNodes = () => {
+    static listAllBroadsAndRulesAndNodes = () => {
         return useQuery({
             queryKey: [queryCacheName.college.broadsAndRulesAndNodes],
             queryFn: () =>
                 useGet<BroadAndRulesAndNodes[]>(
-                    addPreUrlCollegeAdm('select-all-broads-rules-nodes')
+                    addPreUrlCollegeAdm('list-all-broads-rules-nodes')
                 )
         })
     }
 
     //根据账号查询用户基本信息
     static getUserMessage = async (account: string) => {
-        return await useGet<UserBasicMessageDTO>(addPreUrlCollegeAdm(`select-message/${account}`))
+        return await useGet<UserBasicMessageDTO>(addPreUrlCollegeAdm(`find-user-message/${account}`))
     }
 
     //给大类添加指标点
-    static insertNode = () => {
+    static addNode = () => {
         //保证useQueryClient的调用在最顶层,如果直接写下去那其实是写在箭头函数中的
         const qc = useQueryClient()
         return useMutation({
             mutationFn: (insertNode: InsertNodeDTO) =>
-                usePost(addPreUrlCollegeAdm('insert-node'), insertNode),
-            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.broad.rulesAndNodes] })
+                usePost(addPreUrlCollegeAdm('add-node'), insertNode),
+            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndRulesAndNodes] })
         })
     }
 
@@ -109,11 +77,11 @@ export class CollegeAdminService {
     }
 
     //给大类添加分数规则
-    static insertRules = () => {
+    static addRules = () => {
         const qc = useQueryClient()
         return useMutation({
             mutationFn: (insertRules: InsertRuleDTO[]) =>
-                usePost(addPreUrlCollegeAdm('insert-rule'), insertRules),
+                usePost(addPreUrlCollegeAdm('add-rules'), insertRules),
             onSuccess: () =>
                 qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndRulesAndNodes] })
         })
@@ -131,11 +99,11 @@ export class CollegeAdminService {
     }
 
     //给学院添加大类
-    static insertBroad = () => {
+    static addBroad = () => {
         const qc = useQueryClient()
         return useMutation({
-            mutationFn: (insertBroadDTO: InsertBroadDTO) =>
-                usePost(addPreUrlCollegeAdm('insert-broad'), insertBroadDTO),
+            mutationFn: (name:string) =>
+                usePost(addPreUrlCollegeAdm(`add-broad/${name}`)),
             onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
@@ -144,10 +112,10 @@ export class CollegeAdminService {
     static changeBroad = () => {
         const qc = useQueryClient()
         return useMutation({
-            mutationFn: (changeBroadDTO: ChangeBroadDTO) =>
-                usePost(addPreUrlCollegeAdm('change-broad-name'), changeBroadDTO),
+            mutationFn: (changeBroad:{id:string,name:string}) =>
+                usePut(addPreUrlCollegeAdm(`change-broad-name/${changeBroad.id}/${changeBroad.name}`)),
             onSuccess: () =>
-                qc.refetchQueries({ queryKey: [queryCacheName.college.broadAndStudentOfTeacher] })
+                qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
 
@@ -155,8 +123,8 @@ export class CollegeAdminService {
     static changeMajor = () => {
         const qc = useQueryClient()
         return useMutation({
-            mutationFn: (changeMajorDTO: ChangeMajorDTO) =>
-                usePost(addPreUrlCollegeAdm('change-major-name'), changeMajorDTO),
+            mutationFn: (changeMajor:{id:string,name:string}) =>
+                usePut(addPreUrlCollegeAdm(`change-major-name/${changeMajor.id}/${changeMajor.name}`)),
             onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
@@ -182,21 +150,21 @@ export class CollegeAdminService {
     }
 
     //添加一个专业
-    static insertMajor = () => {
+    static addMajor = () => {
         const qc = useQueryClient()
         return useMutation({
-            mutationFn: (insertMajor: InsertMajorDTO) =>
-                usePost(addPreUrlCollegeAdm('insert-major'), insertMajor),
+            mutationFn: (insertMajor: {name:string,broadId:string}) =>
+                usePost(addPreUrlCollegeAdm(`add-major/${insertMajor.broadId}/${insertMajor.name}`)),
             onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
 
     //给大类添加一个导员
-    static insertTeacher = () => {
+    static addTeacher = () => {
         const qc = useQueryClient()
         return useMutation({
-            mutationFn: (insertTeacher: InsertTeacherDTO) =>
-                usePost(addPreUrlCollegeAdm('insert-teacher-to-broad'), insertTeacher),
+            mutationFn: (newTeacher:{broadId:string,newTeacher:AdminReq}) =>
+                usePost(addPreUrlCollegeAdm(`add-teacher/${newTeacher.broadId}`), newTeacher.newTeacher),
             onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndMajors] })
         })
     }
@@ -208,18 +176,18 @@ export class CollegeAdminService {
             mutationFn: (teacherId: string) =>
                 useDelete(addPreUrlCollegeAdm(`delete-teacher/${teacherId}`)),
             onSuccess: () =>
-                qc.refetchQueries({ queryKey: [queryCacheName.college.teachersInCollege] })
+                qc.refetchQueries({ queryKey: [queryCacheName.broad.broadsAndTeachers] })
         })
     }
 
     //删除一个导员管辖某个大类的权限
-    static deleteTeacherInBroad = () => {
+    static deleteTeacherPermission = () => {
         const qc = useQueryClient()
         return useMutation({
-            mutationFn: (deleteTeacherInBroadDTO: DeleteTeacherInBroadDTO) =>
-                useDelete(addPreUrlCollegeAdm('delete-teacher-in-broad'), deleteTeacherInBroadDTO),
+            mutationFn: (deleteTeacherPermission: {teacherId:string,broadId:string}) =>
+                useDelete(addPreUrlCollegeAdm(`delete-teacher-permission/${deleteTeacherPermission.teacherId}/${deleteTeacherPermission.broadId}`)),
             onSuccess: () =>
-                qc.refetchQueries({ queryKey: [queryCacheName.college.teachersInBroad] })
+                qc.refetchQueries({ queryKey: [queryCacheName.broad.broadsAndTeachers] })
         })
     }
 
@@ -228,9 +196,9 @@ export class CollegeAdminService {
         const qc = useQueryClient()
         return useMutation({
             mutationFn: (changeTeacherDTO: ChangeTeacherDTO) =>
-                usePut(addPreUrlCollegeAdm('change-teacher'), changeTeacherDTO),
+                usePut(addPreUrlCollegeAdm('change-teacher-message'), changeTeacherDTO),
             onSuccess: () =>
-                qc.refetchQueries({ queryKey: [queryCacheName.college.teachersInBroad] })
+                qc.refetchQueries({ queryKey: [queryCacheName.broad.broadsAndTeachers] })
         })
     }
 
@@ -242,83 +210,60 @@ export class CollegeAdminService {
         })
     }
 
-    //获取某个大类下的所有学生信息
-    static getAllStudentsInBroad = (broadId: Ref<string>, enabled: boolean) => {
-        return useQuery({
-            queryKey: [queryCacheName.student.studentsInBroad, broadId],
-            queryFn: () =>
-                useGet<StudentResp[]>(addPreUrlCollegeAdm(`find-students-in-broad/${broadId.value}`)),
-            placeholderData: [],
-            enabled: enabled
-        })
-    }
-
     //获取某个专业下所有的学生信息
-    static getAllStudentsInMajor = (majorId: MaybeRefOrGetter<string>, enabled: boolean) => {
+    static listAllStudentsInMajor = (majorId: MaybeRefOrGetter<string>, enabled: boolean) => {
         return useQuery({
-            queryKey: [queryCacheName.student.studentsInMajor, toValue(majorId)],
+            queryKey: [queryCacheName.major.studentsInMajor, toValue(majorId)],
             queryFn: () =>
-                useGet<StudentResp[]>(addPreUrlCollegeAdm(`find-students-in-major/${toValue(majorId)}`)),
+                useGet<StudentResp[]>(addPreUrlCollegeAdm(`list-students-in-major/${toValue(majorId)}`)),
             placeholderData: [],
             enabled: enabled
         })
     }
 
     //根据大类id获取指标点树
-    static getNodesInBroad = (broadId: string, enabled: boolean) => {
+    static listNodesInBroad = (broadId: MaybeRefOrGetter<string>, enabled: boolean) => {
         return useQuery({
-            queryKey: [queryCacheName.broad.nodesInBroad, broadId],
-            queryFn: () => useGet<TreeNode[]>(addPreUrlCollegeAdm(`select-all-nodes/${broadId}`)),
+            queryKey: [queryCacheName.broad.nodesInBroad, toValue(broadId)],
+            queryFn: () => useGet<TreeNode[]>(addPreUrlCollegeAdm(`list-all-nodes/${toValue(broadId)}`)),
             placeholderData: [],
             enabled: enabled
         })
     }
 
-    //根据指标点id和学生id获取申请和申请文件
-    // static getApplyAndDocs = (nodeId: string, studentId: string, enabled: boolean) => {
-    //     console.log(nodeId)
-    //     return useQuery({
-    //         queryKey: [queryCacheName.student.applyAndDocs, nodeId, studentId],
-    //         queryFn: () =>
-    //             useGet<ApplyAndDocs>(addPreUrlCollegeAdm(`find-apply-docs/${nodeId}/${studentId}`)),
-    //         placeholderData: {},
-    //         enabled: enabled
-    //     })
-    // }
-
     //获取某个学生和他的申请和材料
     static getStudentAndAppliesAndDocs = (
-        studentIdR: MaybeRefOrGetter,
-        enabled: MaybeRefOrGetter
+        studentId: MaybeRefOrGetter<string>,
+        enabled: boolean
     ) => {
         return useQuery({
-            queryKey: [queryCacheName.student.studentAndAppliesAndDocs, studentIdR.value],
+            queryKey: [queryCacheName.student.studentAndAppliesAndDocs, toValue(studentId)],
             queryFn: () =>
                 useGet<StudentForShowDTO>(
-                    addPreUrlCollegeAdm(`select-student-apply/${studentIdR.value}`)
+                    addPreUrlCollegeAdm(`find-student-applies/${toValue(studentId)}`)
                 ),
             placeholderData: {},
-            enabled
+            enabled:enabled
         })
     }
 
     //修改指标点
-    static changeNode = (broadId: string) => {
+    static changeNode = () => {
         const qc = useQueryClient()
         return useMutation({
             mutationFn: (nodeForShowDTO: NodeForShowDTO) =>
                 usePost(addPreUrlCollegeAdm('change-node'), nodeForShowDTO),
             onSuccess: () =>
-                qc.refetchQueries({ queryKey: [queryCacheName.broad.rulesAndNodes, broadId] })
+                qc.refetchQueries({ queryKey: [queryCacheName.college.broadsAndRulesAndNodes] })
         })
     }
 
-    //修改审核状态
-    static changeStatus = (studentId: string) => {
+    //修改申请审核状态
+    static changeApplyStatus = (studentId: string) => {
         const qc = useQueryClient()
         return useMutation({
             mutationFn: (applyId: string) =>
-                usePost(addPreUrlCollegeAdm(`change-status/${applyId}`)),
+                usePost(addPreUrlCollegeAdm(`change-apply-status/${applyId}`)),
             onSuccess: () =>
                 qc.refetchQueries({
                     queryKey: [queryCacheName.student.studentAndAppliesAndDocs, studentId]
@@ -326,36 +271,41 @@ export class CollegeAdminService {
         })
     }
 
-    //打分
-    static submitApply = () => {
-        // const qc=useQueryClient()
+    //给申请打分
+    static submitApply = (studentId:MaybeRefOrGetter<string>) => {
+        const qc=useQueryClient()
         return useMutation({
             mutationFn: (applyScoreDTO: ApplyScoreDTO) =>
-                usePost(addPreUrlCollegeAdm('submit-apply'), applyScoreDTO)
+                usePost(addPreUrlCollegeAdm('submit-apply'), applyScoreDTO),
+            onSuccess: ()=>qc.refetchQueries({queryKey:[queryCacheName.student.studentAndAppliesAndDocs,toValue(studentId)]})
         })
     }
 
     //修改终审状态
-    static changeVerified = () => {
+    static changeVerified = (studentId:MaybeRefOrGetter<string>) => {
+        const qc=useQueryClient()
         return useMutation({
-            mutationFn: (studentId: string) =>
-                usePost(addPreUrlCollegeAdm(`change-verified/${studentId}`))
+            mutationFn: () =>
+                usePost(addPreUrlCollegeAdm(`change-verified/${toValue(studentId)}`)),
+            onSuccess: ()=>qc.refetchQueries({queryKey:[queryCacheName.student.student,toValue(studentId)]})
         })
     }
 
     //进行终审裁定
-    static finalScore = () => {
+    static submitFinalScore = (studentId:MaybeRefOrGetter<string>) => {
+        const qc=useQueryClient()
         return useMutation({
             mutationFn: (studentResps:StudentResp[]) =>
-                usePost(addPreUrlCollegeAdm('final-score'), studentResps)
+                usePost(addPreUrlCollegeAdm('submit-final-score'), studentResps),
+            onSuccess: ()=>qc.refetchQueries({queryKey:[queryCacheName.student.student,toValue(studentId)]})
         })
     }
 
     //查询大类的分数规则
-    static findRules = (broadId: MaybeRefOrGetter<string>, enabled: MaybeRefOrGetter<boolean>) => {
+    static findRules = (broadId: MaybeRefOrGetter<string>, enabled: boolean) => {
         return useQuery({
-            queryKey: [queryCacheName.broad.rulesInBroad, broadId],
-            queryFn: () => useGet<RuleForShowDTO[]>(addPreUrlCollegeAdm(`select-rules/${broadId}`)),
+            queryKey: [queryCacheName.broad.rulesInBroad, toValue(broadId)],
+            queryFn: () => useGet<RuleForShowDTO[]>(addPreUrlCollegeAdm(`find-rules-of-broad/${toValue(broadId)}`)),
             placeholderData: [],
             enabled: enabled
         })

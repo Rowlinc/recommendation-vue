@@ -65,10 +65,10 @@
                 :confirm_func="handleAddCollegeConfirm"
                 @keydown.enter.prevent>
                 <!-- 注意:model是elemplus属性不是v-model -->
-                <el-form :model="addCollegeForm" class="add-college-form">
-                    <el-form-item label="学院名称:" prop="name">
+                <el-form class="add-college-form">
+                    <el-form-item label="学院名称:">
                         <el-input
-                            v-model="addCollegeForm.name"
+                            v-model="addCollegeName"
                             placeholder="请输入学院名称"
                             clearable />
                     </el-form-item>
@@ -164,14 +164,14 @@
                             @blur="checkAccountF" />
                         <p v-if="addAdminErrorR.account">{{ addAdminErrorR.account }}</p>
                     </el-form-item>
-                    <el-form-item label="密码:" prop="password">
+                    <!-- <el-form-item label="密码:" prop="password">
                         <el-input
                             v-model="addAdminForm.password"
                             placeholder="请输入管理员密码"
                             clearable
                             @blur="checkPasswordF" />
                         <p v-if="addAdminErrorR.password">{{ addAdminErrorR.password }}</p>
-                    </el-form-item>
+                    </el-form-item> -->
                     <el-form-item label="电话号码:" prop="phone">
                         <el-input
                             v-model="addAdminForm.phone"
@@ -189,7 +189,7 @@
 <script setup lang="ts">
 import { SuperAdminService } from '@/services/SuperAdminService'
 import { Plus, Setting } from '@element-plus/icons-vue'
-import type { InsertCollegeAdminDTO, InsertCollegeDTO, CollegeForShowDTO } from '@/types'
+import type { AdminReq } from '@/types'
 import { ref, computed } from 'vue'
 import { createElNotificationSuccess, createMessageDialog } from '@/components/message'
 import ChangeConfirm from '@/components/changeData/ChangeConfirm.vue'
@@ -198,10 +198,10 @@ import { validator } from '@/components/checkFormat/validator'
 const { data: colAndAdmin, suspense } = SuperAdminService.getAllCollegesAndAdminsService()
 //实际获取数据
 await suspense()
-const { mutateAsync: insertAdminF } = SuperAdminService.insertAdmin()
+const { mutateAsync: addAdminF } = SuperAdminService.addAdmin()
 const { mutateAsync: deleteAdminF } = SuperAdminService.deleteAdmin()
 const { mutateAsync: resetAdminPasswordF } = SuperAdminService.resetAdminPassword()
-const { mutateAsync: insertCollegeF } = SuperAdminService.insertCollege()
+const { mutateAsync: addCollegeF } = SuperAdminService.addCollege()
 const { mutateAsync: deleteCollegeF } = SuperAdminService.deleteCollege()
 const { mutateAsync: changeCollegeF } = SuperAdminService.changeCollege()
 
@@ -218,7 +218,7 @@ const currentCollegeAndAdmin = computed(() => {
 
 //*确定当前要进行的操作
 const deleteCollegeId = ref('')
-const changeCollegeForm = ref<CollegeForShowDTO>({})
+const changeCollegeForm = ref<{id:string,name:string}>({id:'',name:''})
 const handleCollegeChange = (command: { action: string; collegeId: string }) => {
     switch (command.action) {
         case 'delete':
@@ -281,30 +281,24 @@ const handleChangeCollegeSubmit = async () => {
 
 //*添加学院
 const showAddCollegeDialog = ref(false)
-const addCollegeForm = ref<InsertCollegeDTO>({})
-// 重置学院表单
-const resetAddCollegeForm = () => {
-    Object.assign(addCollegeForm, {
-        name: ''
-    })
-}
+const addCollegeName=ref('')
 const handleAddCollegeCancel = () => {
     showAddCollegeDialog.value = false
-    resetAddCollegeForm()
+    addCollegeName.value=''
 }
 const handleAddCollegeConfirm = async () => {
-    if (!addCollegeForm.value.name) {
+    if (!addCollegeName.value) {
         createMessageDialog('学院名字不能为空!')
         return
-    } else if (!validator.checkName(addCollegeForm.value.name, 20)) {
+    } else if (!validator.checkName(addCollegeName.value, 20)) {
         createMessageDialog('学院名长度不能超过20字符!')
         return
     }
     try {
-        await insertCollegeF(addCollegeForm.value)
+        await addCollegeF(addCollegeName.value)
     } finally {
         showAddCollegeDialog.value = false
-        resetAddCollegeForm()
+        addCollegeName.value=''
     }
     createElNotificationSuccess('添加成功')
 }
@@ -362,7 +356,7 @@ const addAdminErrorR = ref<{
 }>({})
 const showAddAdminDialog = ref(false)
 const addAdminFormRef = ref()
-const addAdminForm = ref<InsertCollegeAdminDTO>({})
+const addAdminForm = ref<AdminReq>({})
 const checkNameF = () => {
     const result = validator.checkName(addAdminForm.value.name, 15)
     if (result.value.is_pass) delete addAdminErrorR.value.name
@@ -373,11 +367,11 @@ const checkAccountF = () => {
     if (result.value.is_pass) delete addAdminErrorR.value.account
     else addAdminErrorR.value.account = result.value.error_message
 }
-const checkPasswordF = () => {
-    const result = validator.checkPassword(addAdminForm.value.password)
-    if (result.value.is_pass) delete addAdminErrorR.value.password
-    else addAdminErrorR.value.password = result.value.error_message
-}
+// const checkPasswordF = () => {
+//     const result = validator.checkPassword(addAdminForm.value.password)
+//     if (result.value.is_pass) delete addAdminErrorR.value.password
+//     else addAdminErrorR.value.password = result.value.error_message
+// }
 const checkPhoneF = () => {
     const result = validator.checkPhone(addAdminForm.value.phone)
     if (result.value.is_pass) delete addAdminErrorR.value.phone
@@ -405,13 +399,13 @@ const handleAddAdminConfirm = async () => {
     }
     checkNameF()
     checkAccountF()
-    checkPasswordF()
+    // checkPasswordF()
     checkPhoneF()
     if (Object.keys(addAdminErrorR.value).length > 0) {
         return
     }
     try {
-        await insertAdminF(addAdminForm.value)
+        await addAdminF(addAdminForm.value)
     } finally {
         showAddAdminDialog.value = false
         resetAddAdminForm()
@@ -427,7 +421,7 @@ const handleAddAdminConfirm = async () => {
 /*侧边栏样式*/
 .sidebar {
     padding-top: 5vh;
-    width: calc(var(--left-nav-width)+5px);
+    width: var(--left-nav-width);
     background-color: var(--main-theme-color);
 }
 

@@ -51,11 +51,11 @@ const route = useRoute()
 const router = useRouter()
 const activeBroadId = toRef(() => route.params.broadId as string)
 const activeMajorId=toRef(()=>route.params.majorId as string)
-const { data: students, suspense: getStudents } = CollegeAdminService.getAllStudentsInMajor(
+const { data: students, suspense: listStudents } = CollegeAdminService.listAllStudentsInMajor(
     activeMajorId,
     !!activeMajorId.value
 )
-await getStudents()
+await listStudents()
 // students.value!.sort((a, b) => {
 //     if (a.verified === VERIFIED && b.verified === UNVERIFIED) return 1
 //     if (a.verified === UNVERIFIED && b.verified === VERIFIED) return -1

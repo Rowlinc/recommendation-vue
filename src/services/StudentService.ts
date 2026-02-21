@@ -2,63 +2,62 @@ import axios, { useGet, usePost, useDelete } from '@/axios'
 import { queryCacheName } from '@/tanstackQuery/Const'
 import type { HistoryForShowDTO, RootNodeDTO, TreeNode, DocForShowDTO, Progress } from '@/types'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ref, type MaybeRefOrGetter } from 'vue'
+import { ref, toValue, type MaybeRefOrGetter } from 'vue'
 import { FILE_KEY_NAME, FILE_MAX_SIZE } from './Const'
 import { createProgressNotification } from '@/components/progress'
 
 const addPreUrlStu = (url: string) => `students/${url}`
 
 export class StudentService {
-    //获取所有的一级指标点
-    static getRootNodeService = () => {
+    //获取所有的根指标点和一级指标点下的所有申请
+    static getRootNodesAndApplies = () => {
         return useQuery({
-            queryKey: ['rootNodeAndApply'],
-            queryFn: () => useGet<RootNodeDTO[]>(addPreUrlStu('find-root-and-apply')),
+            queryKey: [queryCacheName.student.rootNodesAndApplies],
+            queryFn: () => useGet<RootNodeDTO[]>(addPreUrlStu('list-roots-and-applies')),
             placeholderData: []
         })
     }
 
     //获取某个根指标点下的所有子指标点
-    static getSonNodeService = (rootId: MaybeRefOrGetter, enabled?: MaybeRefOrGetter) => {
+    static listSonNodes = (rootId: MaybeRefOrGetter<string>, enabled: boolean) => {
         return useQuery({
-            queryKey: ['sonNode', rootId],
-            queryFn: () => useGet<TreeNode>(addPreUrlStu(`find-all-node/${rootId.value}`)),
-            placeholderData: { children: [] },
-            enabled
+            queryKey: [queryCacheName.student.sonNodes, rootId],
+            queryFn: () => useGet<TreeNode>(addPreUrlStu(`list-all-son-nodes/${toValue(rootId)}`)),
+            placeholderData: {},
+            enabled:enabled
         })
     }
 
     //获取某个申请的所有打分记录
-    static getScoreHistory = (applyId: MaybeRefOrGetter, enabled?: MaybeRefOrGetter) => {
-        console.log(applyId.value)
+    static getScoreHistory = (applyId: MaybeRefOrGetter<string>, enabled?: boolean) => {
         return useQuery({
-            queryKey: ['applyScoreHistory', applyId],
+            queryKey: [queryCacheName.student.applyScoreHistories, applyId],
             queryFn: () =>
                 useGet<HistoryForShowDTO[]>(
-                    addPreUrlStu(`select-apply-score-history/${applyId.value}`)
+                    addPreUrlStu(`list-apply-score-histories/${toValue(applyId)}`)
                 ),
             placeholderData: [],
-            enabled
+            enabled:enabled
         })
     }
 
     //获取某项申请下的所有材料
-    static getDocs = (applyId: string, enabled: boolean) => {
+    static listDocsOfApply = (applyId: MaybeRefOrGetter<string>, enabled: boolean) => {
         return useQuery({
-            queryKey: [queryCacheName.student.doc, applyId],
-            queryFn: () => useGet<DocForShowDTO[]>(addPreUrlStu(`find-docs/${applyId}`)),
+            queryKey: [queryCacheName.student.docs, toValue(applyId)],
+            queryFn: () => useGet<DocForShowDTO[]>(addPreUrlStu(`list-docs-of-apply/${toValue(applyId)}`)),
             placeholderData: [],
             enabled: enabled
         })
     }
 
     //添加一项申请
-    static insertApply = () => {
+    static addApply = () => {
         const qc = useQueryClient()
         return useMutation({
-            mutationFn: (nodeId: string) => usePost(addPreUrlStu(`insert-apply/${nodeId}`)),
+            mutationFn: (nodeId: string) => usePost(addPreUrlStu(`add-apply/${nodeId}`)),
             onSuccess: () =>
-                qc.refetchQueries({ queryKey: [queryCacheName.student.rootNodeAndApply] })
+                qc.refetchQueries({ queryKey: [queryCacheName.student.rootNodesAndApplies] })
         })
     }
 
@@ -68,7 +67,7 @@ export class StudentService {
         return useMutation({
             mutationFn: (applyId: string) => useDelete(addPreUrlStu(`delete-apply/${applyId}`)),
             onSuccess: () =>
-                qc.refetchQueries({ queryKey: [queryCacheName.student.rootNodeAndApply] })
+                qc.refetchQueries({ queryKey: [queryCacheName.student.rootNodesAndApplies] })
         })
     }
 
@@ -114,11 +113,11 @@ export class StudentService {
     }
 
     //删除某项材料
-    static deleteDoc = (applyId: string) => {
+    static deleteDoc = (applyId: MaybeRefOrGetter<string>) => {
         const qc = useQueryClient()
         return useMutation({
             mutationFn: (fileId: string) => useDelete(addPreUrlStu(`delete-doc/${fileId}`)),
-            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.student.doc, applyId] })
+            onSuccess: () => qc.refetchQueries({ queryKey: [queryCacheName.student.docs, toValue(applyId)] })
         })
     }
 }

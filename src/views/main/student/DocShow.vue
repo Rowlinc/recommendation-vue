@@ -76,7 +76,7 @@ import { CommonService } from '@/services/CommonService'
 
 const route = useRoute()
 const activeApplyId = toRef(() => route.params.applyId as string)
-const { data: rootNodes, suspense: getRootNodes } = StudentService.getRootNodeService()
+const { data: rootNodes, suspense: getRootNodes } = StudentService.getRootNodesAndApplies()
 await getRootNodes()
 const { mutateAsync: deleteDocF } = StudentService.deleteDoc(activeApplyId.value)
 
@@ -93,7 +93,7 @@ const {
     data: docs,
     suspense: getDocs,
     refetch: reftechGetDocs
-} = StudentService.getDocs(activeApplyId.value, !!activeApplyId.value)
+} = StudentService.listDocsOfApply(activeApplyId.value, !!activeApplyId.value)
 await getDocs()
 //*打开文件
 const openFile = (fileId: string) => {

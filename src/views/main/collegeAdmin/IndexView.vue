@@ -59,10 +59,10 @@
                 :cancel_func="handleAddBroadCancel"
                 :confirm_func="handleAddBroadConfirm"
                 @keydown.enter.prevent>
-                <el-form :model="addBroadForm">
-                    <el-form-item prop="name" label="大类名称:">
+                <el-form>
+                    <el-form-item label="大类名称:">
                         <el-input
-                            v-model="addBroadForm.name"
+                            v-model="addBroadName"
                             placeholder="请输入大类名称"
                             clearable />
                     </el-form-item>
@@ -100,24 +100,19 @@ import ChangeConfirm from '@/components/changeData/ChangeConfirm.vue'
 import { validator } from '@/components/checkFormat/validator'
 import { createElNotificationSuccess, createMessageDialog } from '@/components/message'
 import { CollegeAdminService } from '@/services/CollegeAdminService'
-import { useUserStore } from '@/stores/UserStore'
-import type { ChangeBroadDTO, InsertBroadDTO } from '@/types'
 import { Setting } from '@element-plus/icons-vue'
 import type { TabsPaneContext } from 'element-plus'
 import { computed, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
-const userS = useUserStore().userS
 
 //*带缓存的请求
-const { data: broadsAndMajors, suspense: getAllBroads } = CollegeAdminService.getBroadsAndMajors(
-    userS.value?.teaAdmCollegeId || ''
-)
+const { data: broadsAndMajors, suspense: getAllBroads } = CollegeAdminService.listBroadsAndMajors()
 await getAllBroads()
 const { mutateAsync: deleteBroadF } = CollegeAdminService.deleteBroad()
 const { mutateAsync: changeBroadF } = CollegeAdminService.changeBroad()
-const { mutateAsync: insertBroadF } = CollegeAdminService.insertBroad()
+const { mutateAsync: addBroadF } = CollegeAdminService.addBroad()
 
 const currentBroadIdR = ref(route.params.broadId || broadsAndMajors.value![0]?.broad?.id || '')
 const handleSelectMenu = (index: string) => {
@@ -153,7 +148,7 @@ const showDeleteBroadDialog = ref(false)
 const deleteBroadId = ref('')
 const showChangeBroadDialog = ref(false)
 const changeBroadFormRef=ref()
-const changeBroadForm = ref<ChangeBroadDTO>({})
+const changeBroadForm = ref<{id:string,name:string}>({id:'',name:''})
 const handleBroadChange = (command: { action: string; broadId: string }) => {
     switch (command.action) {
         case 'delete':
@@ -214,9 +209,9 @@ const handleChangeBroadConfirm = async () => {
 
 //*添加大类
 const showAddBroadDialog = ref(false)
-const addBroadForm = ref<InsertBroadDTO>({})
+const addBroadName=ref('')
 const handleBroadAdd = () => {
-    Object.assign(addBroadForm.value, {})
+    addBroadName.value=''
     showAddBroadDialog.value = true
 }
 const handleAddBroadCancel = () => {
@@ -224,19 +219,13 @@ const handleAddBroadCancel = () => {
     showAddBroadDialog.value = false
 }
 const handleAddBroadConfirm = async () => {
-    addBroadForm.value!.collegeId = userS.value?.teaAdmCollegeId
-    if (!addBroadForm.value.collegeId) {
-        createMessageDialog('请先选择学院!')
-        showAddBroadDialog.value = false
-        return
-    }
-    const result = validator.checkName(addBroadForm.value.name, 15)
+    const result = validator.checkName(addBroadName.value, 15)
     if (!result.value.is_pass) {
         createMessageDialog(result.value.error_message || '未知错误')
         return
     }
     try {
-        await insertBroadF(addBroadForm.value)
+        await addBroadF(addBroadName.value)
     } finally {
         showAddBroadDialog.value = false
     }

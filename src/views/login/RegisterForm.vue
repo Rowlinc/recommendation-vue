@@ -21,16 +21,16 @@
             <div class="form-group">
                 <label class="form-label" for="regPassword">密码</label>
                 <input
-                    :type="showPwdR ? 'text' : 'password'"
+                    type="text"
                     id="regPassword"
                     class="form-input"
                     :class="{ 'form-input--error': errorsR.password }"
                     v-model="insertStudentDTOR.password"
                     placeholder="8-16位，含大小写字母和数字"
                     @blur="checkPasswordF" />
-                <div class="password-icon" @click="showPwdR = !showPwdR">
+                <!-- <div class="password-icon" @click="showPwdR = !showPwdR">
                     <Icon :icon="showPwdR ? 'mdi:eye-off' : 'mdi:eye'" />
-                </div>
+                </div> -->
                 <p class="error-text" v-if="errorsR.password">{{ errorsR.password }}</p>
             </div>
 
@@ -132,7 +132,6 @@ import { ref } from 'vue'
 import { validator } from '@/components/checkFormat/validator'
 import type { InsertStudentDTO, MajorForShowDTO } from '@/types/index.ts'
 import { CommonService } from '@/services/CommonService'
-import { Icon } from '@iconify/vue'
 
 interface ERRORInsertStudentDTO {
     account?: string
@@ -156,7 +155,6 @@ const initInsertStudentDTOR = () => ({
 const insertStudentDTOR = ref<InsertStudentDTO>({})
 insertStudentDTOR.value = initInsertStudentDTOR()
 const errorsR = ref<ERRORInsertStudentDTO>({})
-const showPwdR = ref(false)
 const { data: collegesAndMajorListR, isLoading: isLoadingR } =
     CommonService.getAllCollegeAndMajorsService()
 // 验证方法

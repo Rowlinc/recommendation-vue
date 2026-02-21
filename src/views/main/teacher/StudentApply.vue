@@ -249,24 +249,24 @@ const activeStudentId = toRef(() => route.params.studentId as string)
 const activeMajorId = toRef(()=>route.params.majorId as string)
 const activeNodeId = ref('')
 const activeNode = ref<TreeNode>({})
-const { data: nodes } = TeacherService.getNodesInBroad(
+const { data: nodes } = TeacherService.listNodesInBroad(
     activeBroadId.value,
     !!activeBroadId.value
 )
-const { data: studentAndAppliesAndDocs } = TeacherService.getStudentAndAppliesAndDocs(
+const { data: studentAndAppliesAndDocs } = TeacherService.findStudentAndAppliesAndDocs(
     activeStudentId.value,
     !!activeStudentId.value
 )
 const { data: studentAllMessage } = CommonService.findStudentAllMessage(
     activeStudentId.value,
-    toRef(!!activeStudentId.value)
+    !!activeStudentId.value
 )
-const { data: students }=TeacherService.getAllStudentsInMajor(activeMajorId.value,!!activeMajorId.value)
-const { data: rules } = TeacherService.findRules(activeBroadId.value, !!activeBroadId.value)
+const { data: students }=TeacherService.listAllStudentsInMajor(activeMajorId.value,!!activeMajorId.value)
+const { data: rules } = TeacherService.listRules(activeBroadId.value, !!activeBroadId.value)
 const { mutateAsync: changeStatusF } = TeacherService.changeStatus(activeStudentId.value)
-const { mutateAsync: submitApplyF } = TeacherService.submitApply()
-const { mutateAsync: toUnverifiedF } = TeacherService.changeVerified()
-const { mutateAsync: finalScoreF } = TeacherService.finalScore()
+const { mutateAsync: submitApplyF } = TeacherService.submitApply(activeStudentId.value)
+const { mutateAsync: toUnverifiedF } = TeacherService.changeVerified(activeStudentId.value)
+const { mutateAsync: submitFinalScoreF } = TeacherService.submitFinalScore(activeStudentId.value)
 
 // const activeRules = computed(() => {
 //     if (!rules.value?.length) return
@@ -480,7 +480,7 @@ const handleFinalScoreConfirm = async () => {
         return b.course!-a.course!
     })
 
-        await finalScoreF(newStudents||[])
+        await submitFinalScoreF(newStudents||[])
     } finally {
         Object.assign(finalScoreForm.value, {})
         showFinalScoreDialog.value = false

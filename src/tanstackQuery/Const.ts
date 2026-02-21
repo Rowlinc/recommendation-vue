@@ -1,16 +1,11 @@
 export const queryCacheName = {
     college: {
-        collegeAndMajors: 'colleges_majors',
-        collegeAndAdmins: 'colleges_admins',
-        rulesAndNodes: 'rules_nodes',
-        broadAndStudentOfTeacher: 'broadAndStudentOfTeacher',
-        teachersInBroad: 'teachers_in_broad',
-        teachersInCollege: 'teachers_in_college',
+        collegesAndAdmins: 'colleges_admins',
         broadsAndRulesAndNodes: 'broads_rules_nodes',
-        broadsAndMajors: 'broads_majors', //collegeId
+        broadsAndMajors: 'broads_majors',
+        collegesAndMajors: 'colleges_majors'
     },
     broad: {
-        rulesAndNodes: 'rules_nodes', //broadId
         broadsAndTeachers: 'broads_teachers', //collegeId
         nodesInBroad: 'nodes_in_broad', //broadId
         rulesInBroad: 'rules_in_broad' //broadId
@@ -18,15 +13,15 @@ export const queryCacheName = {
     teacher: {
         broadsAndMajors: 'broads_majors_of_teacher',//teacherID
     },
-    student: {
-        rootNodeAndApply: 'rootNodeAndApply',
-        scoreHistory: 'applyScoreHistory',
-        doc: 'doc',
-        basicMessage: 'userBasicMessage',
-        studentApplyAndDocs: 'studentApplyAndDocs',
-        studentsInBroad: 'students_in_broad', //broadId
+    major : {
         studentsInMajor: 'students_in_major',//majorId
+    },
+    student: {
+        rootNodesAndApplies: 'rootnodes_applies',
+        docs: 'docs',//applyId
         studentAndAppliesAndDocs: 'student_applies_docs', //studentId
-        student: 'student' //studentId
-    }
+        student: 'student', //studentId
+        applyScoreHistories: 'apply_score_histories',//applyId
+        sonNodes: 'son_nodes'//rootnodeId
+    },
 }

@@ -26,8 +26,6 @@ export interface User {
     phone?: string
     stuMajorId?: string
     teaAdmCollegeId?: string
-    broadId?: string
-    broadIds?: []
 }
 
 export interface UserLoginDTO {
@@ -66,17 +64,13 @@ export interface CollegeAndAdmin {
     collegeAdmins?: User[]
 }
 
-export interface InsertCollegeAdminDTO {
+export interface AdminReq {
     account?: string
-    password?: string
     name?: string
     phone?: string
     teaAdmCollegeId?: string
 }
 
-export interface InsertCollegeDTO {
-    name?: string
-}
 
 export interface ApplyForShowDTO {
     id?: string
@@ -106,34 +100,6 @@ export interface TreeNode {
     parentId?: string
     description?: string
     children?: TreeNode[]
-}
-
-export interface InsertBroadDTO {
-    name?: string
-    collegeId?: string
-}
-
-export interface InsertMajorDTO {
-    name?: string
-    broadId?: string
-}
-
-export interface InsertTeacherDTO {
-    account?: string
-    name?: string
-    phone?: string
-    teaAdmCollegeId?: string
-    broadId?: string
-}
-
-export interface ChangeBroadDTO {
-    id?: string
-    name?: string
-}
-
-export interface ChangeMajorDTO {
-    id?: string
-    name?: string
 }
 
 export interface BroadForShowDTO {
@@ -169,11 +135,6 @@ export interface BroadAndTeachers {
     teachers: TeacherDTO[]
 }
 
-export interface DeleteTeacherInBroadDTO {
-    teacherId?: string
-    broadId?: string
-}
-
 export interface ChangeTeacherDTO {
     id?: string
     name?: string
@@ -189,11 +150,6 @@ export interface TeacherForShowDTO {
     phone?: string
     teaAdmCollegeId?: string
     broadIds?: string[]
-}
-
-export interface TeacherForShowAndBroadsDTO {
-    teacher?: TeacherForShowDTO
-    broadNames?: string[]
 }
 
 export interface HistoryForShowDTO {
@@ -225,16 +181,6 @@ export interface StudentForShowDTO {
     stuMajorId?: string
     broadId?: string
     applyAndDocs?: ApplyAndDocs[]
-}
-
-export interface BroadAndStudents {
-    broad?: BroadForShowDTO
-    students?: StudentForShowDTO[]
-}
-
-export interface BroadAndStudentsAndTeacherDTO {
-    broadAndStudents?: BroadAndStudents
-    teacher?: TeacherForShowDTO
 }
 
 export interface RuleForShowDTO {

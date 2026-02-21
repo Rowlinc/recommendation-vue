@@ -72,7 +72,7 @@
                         />
                         *{{ rule.proportion }}{{ `(${rule.description})` }}
                     </div>
-                    <div :style="{color:'red'}">所有申请项总分为:{{ activeSumCourse }}</div>
+                    <div :style="{color:'red'}">推免材料总分为:{{ activeSumCourse }}</div>
                     <div :style="{color:'red'}">加权分数为:{{ studentAndAppliesAndDocs?.course }}</div>
                 </el-card>
                 <div>总分为:{{ sumScore }}</div>
@@ -197,7 +197,7 @@
                                 <el-input-number
                                     v-model="submitForm.course"
                                     :min="0"
-                                    :max="activeNode.maxCourse"
+                                    :max="activeNode.maxCourse===0?100:activeNode.maxCourse"
                                     :step="0.1"
                                     :precision="1" />
                             </el-form-item>
@@ -249,7 +249,7 @@ const activeStudentId = toRef(() => route.params.studentId as string)
 const activeMajorId = toRef(()=>route.params.majorId as string)
 const activeNodeId = ref('')
 const activeNode = ref<TreeNode>({})
-const { data: nodes } = CollegeAdminService.getNodesInBroad(
+const { data: nodes } = CollegeAdminService.listNodesInBroad(
     activeBroadId.value,
     !!activeBroadId.value
 )
@@ -259,14 +259,14 @@ const { data: studentAndAppliesAndDocs } = CollegeAdminService.getStudentAndAppl
 )
 const { data: studentAllMessage } = CommonService.findStudentAllMessage(
     activeStudentId.value,
-    toRef(!!activeStudentId.value)
+    !!activeStudentId.value
 )
-const { data: students }=CollegeAdminService.getAllStudentsInMajor(activeMajorId.value,!!activeMajorId.value)
+const { data: students }=CollegeAdminService.listAllStudentsInMajor(activeMajorId.value,!!activeMajorId.value)
 const { data: rules } = CollegeAdminService.findRules(activeBroadId.value, !!activeBroadId.value)
-const { mutateAsync: changeStatusF } = CollegeAdminService.changeStatus(activeStudentId.value)
-const { mutateAsync: submitApplyF } = CollegeAdminService.submitApply()
-const { mutateAsync: toUnverifiedF } = CollegeAdminService.changeVerified()
-const { mutateAsync: finalScoreF } = CollegeAdminService.finalScore()
+const { mutateAsync: changeApplyStatusF } = CollegeAdminService.changeApplyStatus(activeStudentId.value)
+const { mutateAsync: submitApplyF } = CollegeAdminService.submitApply(activeStudentId.value)
+const { mutateAsync: toUnverifiedF } = CollegeAdminService.changeVerified(activeStudentId.value)
+const { mutateAsync: submitFinalScoreF } = CollegeAdminService.submitFinalScore(activeStudentId.value)
 
 // const activeRules = computed(() => {
 //     if (!rules.value?.length) return
@@ -350,7 +350,7 @@ const handleChangeStatusConfirm = async () => {
         return
     }
     try {
-        await changeStatusF(activeApplyAndDocs.value.apply.id)
+        await changeApplyStatusF(activeApplyAndDocs.value.apply.id)
     } finally {
         showChangeStatusDialog.value = false
     }
@@ -409,7 +409,7 @@ const handleToUnverifiedConfirm = async () => {
         return
     }
     try {
-        await toUnverifiedF(activeStudentId.value)
+        await toUnverifiedF()
     } finally {
         showToUnverifiedDialog.value = false
     }
@@ -480,7 +480,7 @@ const handleFinalScoreConfirm = async () => {
         return b.course!-a.course!
     })
 
-        await finalScoreF(newStudents||[])
+        await submitFinalScoreF(newStudents||[])
     } finally {
         Object.assign(finalScoreForm.value, {})
         showFinalScoreDialog.value = false

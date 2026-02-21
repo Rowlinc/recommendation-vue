@@ -1,5 +1,5 @@
 import { useDelete, useGet, usePost, usePut } from '@/axios'
-import type { CollegeAndAdmin,InsertCollegeAdminDTO,InsertCollegeDTO,CollegeForShowDTO } from '@/types'
+import type { AdminReq, CollegeAndAdmin } from '@/types'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/vue-query'
 import {queryCacheName} from '@/tanstackQuery/Const'
 
@@ -11,18 +11,18 @@ export class SuperAdminService {
     //获取所有的学院和管理员
     static getAllCollegesAndAdminsService (){
         return useQuery({
-                queryKey: ['colleges_admins'],
-                queryFn: () =>useGet<CollegeAndAdmin[]>(addPreUrl('select-all-college')),
+                queryKey: [queryCacheName.college.collegesAndAdmins],
+                queryFn: () =>useGet<CollegeAndAdmin[]>(addPreUrl('list-all-colleges-and-admins')),
                 placeholderData:[],
         })
     }
 
     //给学院添加一个管理员
-    static insertAdmin = ()=>{
+    static addAdmin = ()=>{
         const qc=useQueryClient()
         return useMutation({
-            mutationFn: (admin: InsertCollegeAdminDTO)=>usePost(addPreUrl('insert-admin-to-college'),admin),
-            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegeAndAdmins]})
+            mutationFn: (admin: AdminReq)=>usePost(addPreUrl('add-admin'),admin),
+            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegesAndAdmins]})
         })
     }
 
@@ -31,7 +31,7 @@ export class SuperAdminService {
         const qc=useQueryClient()
         return useMutation ({
             mutationFn: (adminId: string)=>useDelete(addPreUrl(`delete-college-admin/${adminId}`)),
-            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegeAndAdmins]})
+            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegesAndAdmins]})
         })
     }
 
@@ -40,16 +40,16 @@ export class SuperAdminService {
         const qc=useQueryClient()
         return useMutation ({
             mutationFn: (adminId: string)=>usePut(addPreUrl(`reset-admin-password/${adminId}`)),
-            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegeAndAdmins]})
+            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegesAndAdmins]})
         })
     }
 
     //添加学院
-    static insertCollege = ()=>{
+    static addCollege = ()=>{
         const qc=useQueryClient()
         return useMutation ({
-            mutationFn: (collegeName: InsertCollegeDTO)=>usePost(addPreUrl('insert-college'),collegeName),
-            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegeAndAdmins,queryCacheName.college.collegeAndMajors]})
+            mutationFn: (name:string)=>usePost(addPreUrl(`add-college/${name}`)),
+            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegesAndAdmins]})
         })
     }
 
@@ -58,7 +58,7 @@ export class SuperAdminService {
         const qc=useQueryClient()
         return useMutation ({
             mutationFn: (collegeId: string)=>useDelete(addPreUrl(`delete-college/${collegeId}`)),
-            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegeAndAdmins,queryCacheName.college.collegeAndMajors]})
+            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegesAndAdmins]})
         })
     }
 
@@ -66,8 +66,8 @@ export class SuperAdminService {
     static changeCollege = ()=>{
         const qc=useQueryClient()
         return useMutation ({
-            mutationFn: (collegeChangeMessage: CollegeForShowDTO)=>usePut(addPreUrl('change-college-name'),collegeChangeMessage),
-            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegeAndAdmins,queryCacheName.college.collegeAndMajors]})
+            mutationFn: (collegeMessage:{id:string,name:string})=>usePut(addPreUrl(`change-college-name/${collegeMessage.id}/${collegeMessage.name}`)),
+            onSuccess: ()=> qc.refetchQueries({ queryKey:[queryCacheName.college.collegesAndAdmins]})
         })
     }
 }

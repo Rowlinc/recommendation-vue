@@ -51,7 +51,7 @@ const route = useRoute()
 const router = useRouter()
 const activeBroadId = toRef(() => route.params.broadId as string)
 const activeMajorId=toRef(()=>route.params.majorId as string)
-const { data: students, suspense: getStudents } = TeacherService.getAllStudentsInMajor(
+const { data: students, suspense: getStudents } = TeacherService.listAllStudentsInMajor(
     activeMajorId,
     !!activeMajorId.value
 )

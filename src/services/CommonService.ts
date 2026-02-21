@@ -62,15 +62,15 @@ export class CommonService {
 
     // 修改自己的密码
     static updateSelfPasswordService = async (newPassword: string) => {
-        await usePut('open/change-self-password', newPassword)
+        await usePut(`open/change-self-password/${newPassword}`)
         router.push('/login')
     }
 
     // 获取所有学院和专业
     static getAllCollegeAndMajorsService = () => {
         return useQuery({
-            queryKey: ['colleges_majors'],
-            queryFn: () => useGet<CollegeAndMajors[]>('open/get-all-collegeAndMajors'),
+            queryKey: [queryCacheName.college.collegesAndMajors],
+            queryFn: () => useGet<CollegeAndMajors[]>('open/list-all-colleges-majors'),
             placeholderData: []
         })
     }
@@ -94,7 +94,7 @@ export class CommonService {
     //查看学生终审记录
     static findStudentAllMessage = (
         studentId: MaybeRefOrGetter<string>,
-        enabled: MaybeRefOrGetter<boolean>
+        enabled: boolean
     ) => {
         return useQuery({
             queryKey: [queryCacheName.student.student, studentId],
@@ -103,7 +103,4 @@ export class CommonService {
             enabled: enabled
         })
     }
-
-    //计算学生推免材料总分
-    static countCourse = () => {}
 }

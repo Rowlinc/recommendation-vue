@@ -49,7 +49,7 @@ const route = useRoute()
 const userS = useUserStore().userS
 
 //*带缓存的请求
-const { data: broadsAndMajors, suspense: getAllBroads } = TeacherService.getBroadsAndMajors(userS.value?.id||'',!!userS.value?.id)
+const { data: broadsAndMajors, suspense: getAllBroads } = TeacherService.listBroadsAndMajors(userS.value?.id||'',!!userS.value?.id)
 await getAllBroads()
 
 const currentBroadIdR = ref(route.params.broadId || broadsAndMajors.value![0]?.broad?.id || '')

@@ -17,10 +17,10 @@
                         <div class="tree-node-content">
                             <div class="node-info">
                                 <span class="node-name">{{ data.name }}</span>
-                                <el-tag size="small" type="info">
+                                <el-tag size="small" v-if="data.maxCourse!==0" type="info">
                                     最大分数: {{ data.maxCourse }}
                                 </el-tag>
-                                <el-tag size="small" type="warning">
+                                <el-tag size="small" v-if="data.maxCount!==0" type="warning">
                                     最大项数: {{ data.maxCount }}
                                 </el-tag>
                                 <el-tooltip
@@ -76,7 +76,9 @@
                                         placeholder="请输入指标点名字"
                                         clearable />
                                 </el-form-item>
-                                <el-form-item prop="maxCourse" label="本指标点最高得分:">
+                                <el-form-item
+                                prop="maxCourse"
+                                label="本指标点最高得分(0代表不限分):">
                                     <el-input-number
                                         v-model="changeNodeForm.maxCourse"
                                         :min="0"
@@ -108,7 +110,7 @@
                 </el-tree>
                 <!-- 根节点添加按钮 -->
                 <div class="add-root-node">
-                    <el-button type="primary" plain @click="handleNodeAdd(null)">
+                    <el-button type="primary" :disabled="!activeBroadId" plain @click="handleNodeAdd(null)">
                         添加根节点
                     </el-button>
                 </div>
@@ -126,7 +128,7 @@
                                 placeholder="请输入指标点名字"
                                 clearable />
                         </el-form-item>
-                        <el-form-item prop="maxCourse" label="本指标点最高得分:">
+                        <el-form-item prop="maxCourse" label="本指标点最高得分(0代表不限分):">
                             <el-input-number
                                 v-model="addNodeForm.maxCourse"
                                 :min="0"
@@ -211,9 +213,8 @@
                 <!-- 添加规则项按钮 -->
                 <div
                     class="add-rule-btn"
-                    v-if="activeRules.length === 0"
-                    @click="showAddRuleDialog = true">
-                    <el-button type="primary">添加规则项</el-button>
+                    v-if="activeRules.length === 0">
+                    <el-button type="primary" :disabled="!activeBroadId" @click="showAddRuleDialog = true" >添加规则项</el-button>
                 </div>
                 <ChangeConfirm
                     title="添加规则"
@@ -282,18 +283,18 @@ import { createElNotificationSuccess, createMessageDialog } from '@/components/m
 import { validator } from '@/components/checkFormat/validator'
 
 const route = useRoute()
+const activeBroadId = toRef(() => route.params.broadId as string)
 
 const { data: broadsAndRulesAndNodes, suspense: getBroadsAndRulesAndNodes } =
-    CollegeAdminService.getAllBroadsAndRulesAndNodes()
+    CollegeAdminService.listAllBroadsAndRulesAndNodes()
 await getBroadsAndRulesAndNodes()
 const { mutateAsync: deleteNodeF } = CollegeAdminService.deleteNode()
-const { mutateAsync: insertNodeF } = CollegeAdminService.insertNode()
+const { mutateAsync: addNodeF } = CollegeAdminService.addNode()
 const { mutateAsync: deleteRuleF } = CollegeAdminService.deleteRules()
-const { mutateAsync: insertRuleF } = CollegeAdminService.insertRules()
+const { mutateAsync: addRuleF } = CollegeAdminService.addRules()
 
 //数据管理
-const activeBroadId = toRef(() => route.params.broadId as string)
-const { mutateAsync: changeNodeF } = CollegeAdminService.changeNode(activeBroadId.value)
+const { mutateAsync: changeNodeF } = CollegeAdminService.changeNode()
 const activeRules = computed(() => {
     if (!activeBroadId.value) return []
     return (
@@ -400,7 +401,7 @@ const handleAddNodeConfirm = async () => {
         return
     }
     try {
-        await insertNodeF(addNodeForm.value)
+        await addNodeF(addNodeForm.value)
     } finally {
         resetAddNodeForm()
         showAddNodeDialog.value = false
@@ -487,7 +488,7 @@ const handleAddRuleSubmitCancel = () => {
 }
 const handleAddRuleSubmitConfirm = async () => {
     try {
-        await insertRuleF(tempRules.value)
+        await addRuleF(tempRules.value)
     } finally {
         tempRules.value.length = 0
         showAddRuleSubmitDialog.value = false

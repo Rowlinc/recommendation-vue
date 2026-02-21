@@ -24,13 +24,21 @@
                 <el-col>
                     <el-button
                         type="success"
-                        @click="resetPwdF"
+                        @click="handlePasswordUpdate"
                         :disabled="!pwdMR.p2 || !pwdMR.p1 || pwdMR.p1 != pwdMR.p2">
                         提交
                     </el-button>
                 </el-col>
             </el-row>
         </el-card>
+        <ChangeConfirm
+            title="重置密码"
+            v-model="showUpdatePasswordDialog"
+            :cancel_func="handleUpdatePasswordCancel"
+            :confirm_func="handleUpdatePasswordConfirm"
+            @keydown.enter.prevent>
+            {{ `您的新密码为: ${pwdMR.p1} ,请确认提交` }}
+        </ChangeConfirm>
     </div>
 </template>
 
@@ -40,24 +48,29 @@ import { Lock } from '@element-plus/icons-vue'
 import { CommonService } from '@/services/CommonService'
 import { createElNotificationSuccess, createMessageDialog } from '@/components/message'
 import { validator } from '@/components/checkFormat/validator'
+import ChangeConfirm from '@/components/changeData/ChangeConfirm.vue'
 
 const pwdMR = ref({ p1: '', p2: '' })
-const isCheckR = ref(false)
-const resetPwdF = async () => {
+const showUpdatePasswordDialog = ref(false)
+const handlePasswordUpdate = () => {
     const result = validator.checkPassword(pwdMR.value.p1)
     if (!result.value.is_pass) {
         createMessageDialog(result.value.error_message!)
-        return
-    } else if (!isCheckR.value) {
-        createMessageDialog('您的新密码为:' + pwdMR.value.p1 + ',请确认后提交')
-        isCheckR.value = true
+        Object.assign(pwdMR.value, {})
         return
     }
+    showUpdatePasswordDialog.value = true
+}
+const handleUpdatePasswordCancel = () => {
+    Object.assign(pwdMR.value, {})
+    showUpdatePasswordDialog.value = false
+}
+const handleUpdatePasswordConfirm = async () => {
     try {
         await CommonService.updateSelfPasswordService(pwdMR.value.p1)
     } finally {
-        pwdMR.value.p2 = pwdMR.value.p1 = ''
-        isCheckR.value = false
+        Object.assign(pwdMR.value, {})
+        showUpdatePasswordDialog.value = false
     }
     createElNotificationSuccess('密码更新成功')
 }

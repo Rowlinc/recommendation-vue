@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Result } from '@/types/index'
 import axios from 'axios'
 

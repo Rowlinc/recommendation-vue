@@ -70,7 +70,8 @@
                     </div>
                 </ChangeConfirm>
             </el-col>
-            <el-button circle class="add-btn" type="default" @click="handleTeacherAdd">
+            <!-- 添加导员按钮 -->
+            <el-button circle class="add-btn" :disabled="!activeBroadId" type="default" @click="handleTeacherAdd">
                 <el-icon><Plus /></el-icon>
             </el-button>
             <ChangeConfirm
@@ -82,7 +83,7 @@
                 <el-form ref="addTeacherFormRef" :model="addTeacherForm" class="add-teacher-form">
                     <el-form-item prop="account" label="用户名:">
                         <el-input
-                            v-model="addTeacherForm.account"
+                            v-model="addTeacherForm.newTeacher.account"
                             placeholder="请输入导员用户名"
                             clearable
                             @blur="checkAddTeacherAccountF" />
@@ -90,7 +91,7 @@
                     </el-form-item>
                     <el-form-item prop="name" label="姓名:">
                         <el-input
-                            v-model="addTeacherForm.name"
+                            v-model="addTeacherForm.newTeacher.name"
                             placeholder="请输入导员姓名"
                             clearable
                             @blur="checkAddTeacherNameF" />
@@ -98,7 +99,7 @@
                     </el-form-item>
                     <el-form-item prop="phone" label="电话:">
                         <el-input
-                            v-model="addTeacherForm.phone"
+                            v-model="addTeacherForm.newTeacher.phone"
                             placeholder="请输入导员电话"
                             clearable
                             @blur="checkAddTeacherPhoneF" />
@@ -157,7 +158,7 @@
                 :confirm_func="handleDeleteTeacherConfirm"
                 @keydown.enter.prevent>
                 <div>确定删除该导员吗?</div>
-                <div>注意:此操作会删除该导员信息并收回该导员所有管理权限</div>
+                <div>注意:此操作会删除该导员信息并收回该导员所有管理权限,若收回导员所有权限将删除导员信息</div>
             </ChangeConfirm>
         </el-row>
 
@@ -206,8 +207,7 @@ import ChangeConfirm from '@/components/changeData/ChangeConfirm.vue'
 import {
     type ChangeTeacherDTO,
     type TeacherDTO,
-    type DeleteTeacherInBroadDTO,
-    type InsertTeacherDTO
+    type AdminReq
 } from '@/types'
 import { useUserStore } from '@/stores/UserStore'
 import { createElNotificationSuccess, createMessageDialog } from '@/components/message'
@@ -217,21 +217,25 @@ const userS = useUserStore().userS
 const route = useRoute()
 
 const { data: broadsAndTeachers, suspense: getBroadsAndTeachers } =
-    CollegeAdminService.getBroadsAndTeachers(userS.value?.teaAdmCollegeId || '')
+    CollegeAdminService.listBroadsAndTeachers(userS.value?.teaAdmCollegeId || '')
 await getBroadsAndTeachers()
-// const { data: allTeachers, suspense: getAllTeachers } = CollegeAdminService.getAllTeachers()
-// await getAllTeachers()
-const { mutateAsync: insertTeacherF } = CollegeAdminService.insertTeacher()
-const { mutateAsync: deleteTeacherInBroadF } = CollegeAdminService.deleteTeacherInBroad()
+const { mutateAsync: addTeacherF } = CollegeAdminService.addTeacher()
+const { mutateAsync: deleteTeacherPermissionF } = CollegeAdminService.deleteTeacherPermission()
 const { mutateAsync: deleteTeacherF } = CollegeAdminService.deleteTeacher()
 const { mutateAsync: changeTeacherMessageF } = CollegeAdminService.changeTeacherMessage()
 
 //数据管理
 const allTeachers=computed(()=>{
     if(!broadsAndTeachers.value)return []
-    const arr:TeacherDTO[]=[]
-    broadsAndTeachers.value.forEach(item=>arr.push(...item.teachers))
-    return arr
+    const map=new Map()
+    broadsAndTeachers.value.forEach(broad=>{
+        broad.teachers.forEach(item=>{
+            if(!map.has(item.id)){
+                map.set(item.id,item)
+            }
+        })
+    })
+    return Array.from(map.values())
 })
 const showAllTeacher = ref(false)
 const activeBroadId = computed(() => {
@@ -261,11 +265,11 @@ watch(activeBroadId, () => {
 //*添加导员
 const showAddTeacherDialog = ref(false)
 const addTeacherFormRef = ref()
-const addTeacherForm = ref<InsertTeacherDTO>({})
+const addTeacherForm = ref<{newTeacher:AdminReq,broadId:string}>({newTeacher:{},broadId:''})
 const handleTeacherAdd = () => {
     if (!activeBroadId.value) return
     addTeacherForm.value.broadId = activeBroadId.value
-    addTeacherForm.value.teaAdmCollegeId = userS.value?.teaAdmCollegeId
+    addTeacherForm.value.newTeacher.teaAdmCollegeId = userS.value?.teaAdmCollegeId
     showAddTeacherDialog.value = true
 }
 const resetAddTeacherForm = () => {
@@ -282,28 +286,28 @@ const addTeacherErrorR = ref<{
     phone?: string
 }>({})
 const checkAddTeacherAccountF = () => {
-    const result = validator.checkAccount(addTeacherForm.value.account)
+    const result = validator.checkAccount(addTeacherForm.value.newTeacher.account)
     if (result.value.is_pass) delete addTeacherErrorR.value?.account
     else addTeacherErrorR.value.account = result.value.error_message
 }
 const checkAddTeacherNameF = () => {
-    const result = validator.checkName(addTeacherForm.value.name, 15)
+    const result = validator.checkName(addTeacherForm.value.newTeacher.name, 15)
     if (result.value.is_pass) delete addTeacherErrorR.value?.name
     else addTeacherErrorR.value.name = result.value.error_message
 }
 const checkAddTeacherPhoneF = () => {
-    const result = validator.checkPhone(addTeacherForm.value.phone)
+    const result = validator.checkPhone(addTeacherForm.value.newTeacher.phone)
     if (result.value.is_pass) delete addTeacherErrorR.value?.phone
     else addTeacherErrorR.value.phone = result.value.error_message
 }
 const handleAddTeacherConfirm = async () => {
-    if (!addTeacherForm.value.broadId) {
+    if (!activeBroadId.value) {
         createMessageDialog('导员只能在大类中添加!')
         resetAddTeacherForm()
         showAddTeacherDialog.value = false
         return
     }
-    if (activeTeachersR.value.find((item) => item.account === addTeacherForm.value.account)) {
+    if (activeTeachersR.value.find((item) => item.account === addTeacherForm.value.newTeacher.account)) {
         createMessageDialog('该导员已具有权限,请勿重复添加权限')
         return
     }
@@ -314,7 +318,7 @@ const handleAddTeacherConfirm = async () => {
         return
     }
     try {
-        await insertTeacherF(addTeacherForm.value)
+        await addTeacherF(addTeacherForm.value)
     } finally {
         resetAddTeacherForm()
         showAddTeacherDialog.value = false
@@ -324,7 +328,7 @@ const handleAddTeacherConfirm = async () => {
 
 //*删除导员管理某个大类的权限
 const showDeleteTeacherInBroadDialog = ref(false)
-const deleteTeacherInBroadForm = ref<DeleteTeacherInBroadDTO>({})
+const deleteTeacherInBroadForm = ref<{teacherId:string,broadId:string}>({teacherId:'',broadId:''})
 const handleTeacherInBroadDelete = (teacherId: string) => {
     deleteTeacherInBroadForm.value.broadId = activeBroadId.value
     deleteTeacherInBroadForm.value.teacherId = teacherId
@@ -341,7 +345,7 @@ const handleDeleteTeacherInBroadConfirm = async () => {
         showDeleteTeacherInBroadDialog.value = false
     }
     try {
-        await deleteTeacherInBroadF(deleteTeacherInBroadForm.value)
+        await deleteTeacherPermissionF(deleteTeacherInBroadForm.value)
     } finally {
         Object.assign(deleteTeacherInBroadForm.value, {})
         showDeleteTeacherInBroadDialog.value = false

@@ -36,7 +36,7 @@ const route = useRoute()
 const router=useRouter()
 
 // 数据查询
-const { data: broadsAndMajors, suspense: getAllBroads } = TeacherService.getBroadsAndMajors(
+const { data: broadsAndMajors, suspense: getAllBroads } = TeacherService.listBroadsAndMajors(
     userS.value?.id||'',!!userS.value?.id
 )
 await getAllBroads()

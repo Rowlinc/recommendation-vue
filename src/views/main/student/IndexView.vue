@@ -16,6 +16,9 @@
 
         <!-- 主内容区 -->
         <el-main class="main-content">
+            <el-tabs v-if="!route.path.endsWith('profile')&&!route.path.endsWith('docs')" v-model="activeRootNodeId">
+                <el-tab-pane v-for="(node,index) in rootNodes" :key="index" :name="node.rootNodeId" :label="node.rootNodeName"/>
+            </el-tabs>
             <!-- 使用 router-view 替代条件渲染 -->
             <router-view></router-view>
         </el-main>
@@ -23,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Document, User } from '@element-plus/icons-vue'
 import { StudentService } from '@/services/StudentService'
@@ -33,22 +36,20 @@ const route = useRoute()
 //执行路由操作
 const router = useRouter()
 
-const { data: rootNodes, suspense: getRootNodes } = StudentService.getRootNodeService()
+const { data: rootNodes, suspense: getRootNodes } = StudentService.getRootNodesAndApplies()
 await getRootNodes()
 
-const initRootNodeId = ref(rootNodes.value![0]?.rootNodeId || '')
+const activeRootNodeId = ref(route.params.rootNodeId||rootNodes.value![0]?.rootNodeId || '')
 
-const initRoute = () => {
-    if (!route.params.rootNodeId && initRootNodeId.value) {
-        router.push({
+
+watch(activeRootNodeId,(newValue)=>{
+    router.push({
             name: 'student-apply',
             params: {
-                rootNodeId: initRootNodeId.value
+                rootNodeId: newValue
             }
         })
-    }
-}
-initRoute()
+})
 
 // 根据当前路由计算激活的菜单
 const activeMenu = computed(() => {

@@ -4,7 +4,7 @@
             <el-form>
                 <el-form-item label="用户账号:">
                     <el-input v-model="resetPasswordAccount" />
-                    <span><el-button @click="handlePasswordReset">重置密码</el-button></span>
+                    <span><el-button :disabled="!activBroadId" @click="handlePasswordReset">重置密码</el-button></span>
                 </el-form-item>
             </el-form>
         </div>
@@ -31,7 +31,11 @@ import { createElNotificationSuccess } from '@/components/message'
 import { CollegeAdminService } from '@/services/CollegeAdminService'
 import { STUDENT } from '@/services/Const'
 import type { UserBasicMessageDTO } from '@/types'
-import { ref } from 'vue'
+import { ref, toRef } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route=useRoute()
+const activBroadId=toRef(()=>route.params.broadId as string)
 
 const { mutateAsync: resetPassword } = CollegeAdminService.resetPassword()
 

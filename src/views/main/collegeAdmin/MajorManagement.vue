@@ -57,7 +57,7 @@
         </ChangeConfirm>
 
         <!-- 添加专业按钮 -->
-        <el-button class="add-button" type="default" circle @click="changeAddMajorBroadId">
+        <el-button class="add-button" :disabled="!activeBroadId" type="default" circle @click="changeAddMajorBroadId">
             <el-icon><Plus /></el-icon>
         </el-button>
         <ChangeConfirm
@@ -80,24 +80,19 @@ import { ref, computed } from 'vue'
 import { useRoute,useRouter } from 'vue-router'
 import { type FormInstance } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import type { ChangeMajorDTO, InsertMajorDTO } from '@/types'
 import { CollegeAdminService } from '@/services/CollegeAdminService'
 import ChangeConfirm from '@/components/changeData/ChangeConfirm.vue'
 import { createElNotificationSuccess, createMessageDialog } from '@/components/message'
-import { useUserStore } from '@/stores/UserStore'
 import { validator } from '@/components/checkFormat/validator'
 
-const userS = useUserStore().userS
 const route = useRoute()
 const router=useRouter()
 
 // 数据查询
-const { data: broadsAndMajors, suspense: getAllBroads } = CollegeAdminService.getBroadsAndMajors(
-    userS.value?.teaAdmCollegeId || ''
-)
+const { data: broadsAndMajors, suspense: getAllBroads } = CollegeAdminService.listBroadsAndMajors()
 await getAllBroads()
 const { mutateAsync: changeMajorF } = CollegeAdminService.changeMajor()
-const { mutateAsync: insertMajorF } = CollegeAdminService.insertMajor()
+const { mutateAsync: addMajorF } = CollegeAdminService.addMajor()
 const { mutateAsync: deleteMajorF } = CollegeAdminService.deleteMajor()
 
 //当前选中大类管理
@@ -129,7 +124,7 @@ const activeMajors = computed(() => {
 //*添加专业
 const showAddMajorDialog = ref(false)
 const addMajorFormRef = ref<FormInstance>()
-const addMajorForm = ref<InsertMajorDTO>({})
+const addMajorForm = ref<{broadId:string,name:string}>({broadId:'',name:''})
 const changeAddMajorBroadId = () => {
     if (!activeBroadId.value) return
     addMajorForm.value.broadId = activeBroadId.value
@@ -163,7 +158,7 @@ const handleAddMajorConfirm = async () => {
         return
     }
     try {
-        await insertMajorF(addMajorForm.value)
+        await addMajorF(addMajorForm.value)
     } finally {
         showAddMajorDialog.value = false
         resetAddMajorForm()
@@ -195,7 +190,7 @@ const handleDeleteMajorConfirm = async () => {
 
 //*修改专业
 const showChangeMajorDialog = ref(false)
-const changeMajorForm = ref<ChangeMajorDTO>({})
+const changeMajorForm = ref<{id:string,name:string}>({id:'',name:''})
 const handleChangeMajor = (majorId?: string) => {
     if (!majorId) return
     changeMajorForm.value.id = majorId
