@@ -67,9 +67,9 @@ const handleMenuSelect = (index: string) => {
     switch (index) {
         case 'apply':
             // 如果是申请管理，跳转到默认节点
-            if (route.params.rootNodeId) {
+            if (activeRootNodeId.value) {
                 // 保持当前节点
-                router.push(`/student/rootNode/${route.params.rootNodeId}/apply`)
+                router.push(`/student/rootNode/${activeRootNodeId.value}/apply`)
             } else if (rootNodes.value) {
                 // 没有节点，跳转到申请首页
                 router.push(`/student/rootNode/${rootNodes.value[0]?.rootNodeId}/apply`)
