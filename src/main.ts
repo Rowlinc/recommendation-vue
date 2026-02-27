@@ -7,6 +7,7 @@ import queryClient from '@/tanstackQuery/index'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import '@/css/rootCSS.css'
+import '@/css/tailwindcss.pcss'
 
 const app = createApp(App)
 

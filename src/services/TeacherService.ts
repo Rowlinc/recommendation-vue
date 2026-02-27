@@ -16,8 +16,9 @@ const addPreUrlTeacher = (url: string) => `teachers/${url}`
 export class TeacherService {
     //查询所有管辖大类和大类的专业
     static listBroadsAndMajors = (teacherId: MaybeRefOrGetter<string>, enabled: boolean) => {
+        console.log(1)
         return useQuery({
-            queryKey: [queryCacheName.teacher.broadsAndMajors, toValue(teacherId)],
+            queryKey: [queryCacheName.teacher.broadsAndMajors, teacherId],
             queryFn: () => useGet<BroadAndMajors[]>(addPreUrlTeacher('list-broads-majors')),
             placeholderData: [],
             enabled: enabled
@@ -27,7 +28,7 @@ export class TeacherService {
     //获取某个专业下所有的学生信息
     static listAllStudentsInMajor = (majorId: MaybeRefOrGetter<string>, enabled: boolean) => {
         return useQuery({
-            queryKey: [queryCacheName.major.studentsInMajor, toValue(majorId)],
+            queryKey: [queryCacheName.major.studentsInMajor, majorId],
             queryFn: () =>
                 useGet<StudentResp[]>(
                     addPreUrlTeacher(`list-students-in-major/${toValue(majorId)}`)

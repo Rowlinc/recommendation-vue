@@ -18,12 +18,15 @@ export default defineConfig({
       resolvers: [ElementPlusResolver()],//自动导入ElementPlus
     })
   ],
+  //编译后使用相对路径
+  base:'./',
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   server: {
+    port: 8081,
     proxy: {
       '/api/': {
         target: 'http://localhost:8080',

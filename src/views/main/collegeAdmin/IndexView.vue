@@ -1,20 +1,20 @@
 <template>
-    <el-container class="admin-layout">
+    <el-container class="h-[90vh] relative">
         <!-- 左侧导航栏 -->
-        <el-aside class="sidebar">
-            <div v-if="!broadsAndMajors?.length" class="no-broad-tip">当前暂无大类</div>
+        <el-aside class="sidebar bg-primary-asidebgc flex flex-col items-center">
+            <div v-if="!broadsAndMajors?.length" class="pt-[20px] bg-transparent text-primary-tc">当前暂无大类</div>
             <el-menu
                 v-else
+                class="text-primary-tc pt-5 pb-8"
                 :default-active="route.params.broadId || currentBroadIdR"
                 @select="handleSelectMenu">
                 <el-menu-item
                     v-for="broadAndMajors in broadsAndMajors"
                     :key="broadAndMajors.broad?.id"
-                    :index="broadAndMajors.broad?.id"
-                    class="sidebar-menu-item">
+                    :index="broadAndMajors.broad?.id">
                     <span>{{ broadAndMajors.broad?.name }}</span>
                     <el-dropdown trigger="click" @command="handleBroadChange">
-                        <el-icon class="setting-icon"><Setting /></el-icon>
+                        <el-icon class="text-primary-tc font-black"><Setting /></el-icon>
                         <template #dropdown>
                             <el-dropdown-item
                                 :command="{ action: 'delete', broadId: broadAndMajors.broad?.id }">
@@ -50,9 +50,9 @@
                     </el-form-item>
                 </el-form>
             </ChangeConfirm>
-            <div class="sidebar-footer">
-                <el-button @click="handleBroadAdd" class="add-broad-btn">添加大类</el-button>
-            </div>
+            <!-- <div class="sidebar-footer"> -->
+                <el-button plain @click="handleBroadAdd">添加大类</el-button>
+            <!-- </div> -->
             <ChangeConfirm
                 title="添加大类"
                 v-model="showAddBroadDialog"
@@ -72,7 +72,7 @@
 
         <!-- 主内容区 -->
         <el-main>
-            <div class="main-container">
+            <div class="bg-primary-bgc">
                 <div>
                     <div v-if="!broadsAndMajors">
                         <el-empty description="暂无大类信息"></el-empty>
@@ -279,54 +279,15 @@ const handleTabClick = (tab: TabsPaneContext) => {
 </script>
 
 <style scoped>
-.admin-layout {
-    height: 90vh;
-}
 .sidebar {
-    padding-top: 5vh;
-    width: var(--left-nav-width);
-    background-color: var(--main-theme-color);
+    width: 14vw;
 }
-
-.no-broad-tip {
-    background-color: var(--main-theme-color);
-    color: white;
-    padding: 20px;
-    text-align: center;
-}
-.sidebar-menu-item {
-    background-color: var(--main-theme-color);
-    color: white;
-}
-
-.sidebar-menu-item:hover {
-    background-color: var(--main-theme-change-color);
-}
-
-.sidebar-menu-item.is-active {
-    background-color: var(--main-theme-change-color);
-}
-
-.setting-icon {
+.el-menu{
     width: 100%;
-    color: white;
+ background-color: transparent;
 }
-
-.sidebar-menu-item.is-active .setting-icon {
-    color: white;
-}
-
-.sidebar-footer {
-    padding: 20px;
-    margin: auto;
-    border: solid 0 1px rgba(255, 255, 255, 0.1);
-}
-
-.add-broad-btn {
-    width: 100%;
-}
-
-.main-container {
-    padding: 20px;
+.el-menu-item.is-active{
+    background-color: var(--active-color);
+    color:black
 }
 </style>

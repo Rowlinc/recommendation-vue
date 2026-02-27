@@ -1,136 +1,166 @@
 <template>
-    <div class="register-form-container">
+    <div class="flex justify-center items-center">
         <!-- submit设置表单提交事件,prevent是阻止默认提交行为 -->
-        <form class="register-form" @submit.prevent="handleRegister">
-            <!-- 账号输入 -->
-            <div class="form-group">
-                <label class="form-label" for="regAccount">学生账号</label>
-                <input
-                    type="text"
-                    id="regAccount"
-                    class="form-input"
-                    :class="{ 'form-input--error': errorsR.account }"
-                    v-model.trim="insertStudentDTOR.account"
-                    placeholder="示例：2024000001"
-                    maxlength="10"
-                    @blur="checkAccountF" />
-                <p class="error-text" v-if="errorsR.account">{{ errorsR.account }}</p>
+        <el-form class="w-full flex flex-col justify-center items-center">
+            <div class="flex justify-between items-center pb-2">
+                <!-- 账号输入 -->
+                <div class="flex flex-col pb-1 pr-2">
+                    <div><label for="regAccount">学生账号</label></div>
+                    <div class="lg:w-[300px] md:w-[200px] sm:w-[100px] h-12 py-1">
+                        <el-input
+                            type="text"
+                            id="regAccount"
+                            class="w-full h-full"
+                            :class="{ 'form-input--error': errorsR.account }"
+                            v-model.trim="insertStudentDTOR.account"
+                            placeholder="示例：2024000001"
+                            maxlength="10"
+                            @blur="checkAccountF" />
+                    </div>
+                    <p class="text-red-600 text-sm mt=0" v-if="errorsR.account">
+                        {{ errorsR.account }}
+                    </p>
+                </div>
+
+                <!-- 密码输入 -->
+                <div class="flex flex-col pb-1">
+                    <div><label for="regPassword">密码</label></div>
+                    <div class="lg:w-[300px] md:w-[200px] sm:w-[100px] h-12 py-1">
+                        <el-input
+                            type="text"
+                            id="regPassword"
+                            class="w-full h-full rounded"
+                            :class="{ 'form-input--error': errorsR.password }"
+                            v-model="insertStudentDTOR.password"
+                            placeholder="8-16位，含大小写字母和数字"
+                            @blur="checkPasswordF" />
+                    </div>
+                    <p class="text-red-600 text-sm mt=0" v-if="errorsR.password">
+                        {{ errorsR.password }}
+                    </p>
+                </div>
             </div>
 
-            <!-- 密码输入 -->
-            <div class="form-group">
-                <label class="form-label" for="regPassword">密码</label>
-                <input
-                    type="text"
-                    id="regPassword"
-                    class="form-input"
-                    :class="{ 'form-input--error': errorsR.password }"
-                    v-model="insertStudentDTOR.password"
-                    placeholder="8-16位，含大小写字母和数字"
-                    @blur="checkPasswordF" />
-                <!-- <div class="password-icon" @click="showPwdR = !showPwdR">
-                    <Icon :icon="showPwdR ? 'mdi:eye-off' : 'mdi:eye'" />
-                </div> -->
-                <p class="error-text" v-if="errorsR.password">{{ errorsR.password }}</p>
+            <div class="flex justify-between items-center pb-2">
+                <!-- 姓名输入 -->
+                <div class="flex flex-col pb-1 pr-2">
+                    <div><label for="regName">姓名</label></div>
+                    <div class="lg:w-[300px] md:w-[200px] sm:w-[100px] h-12 py-1">
+                        <el-input
+                            type="text"
+                            id="regName"
+                            class="w-full h-full rounded"
+                            :class="{ 'form-input--error': errorsR.name }"
+                            v-model.trim="insertStudentDTOR.name"
+                            placeholder="请输入真实姓名"
+                            @blur="checkNameF" />
+                    </div>
+                    <p class="text-red-600 mt-0" v-if="errorsR.name">{{ errorsR.name }}</p>
+                </div>
+                <!-- 手机号输入 -->
+                <div class="flex flex-col pb-1 pr-2">
+                    <div><label for="regPhone">手机号</label></div>
+                    <div class="lg:w-[300px] md:w-[200px] sm:w-[100px] h-12 py-1">
+                        <el-input
+                            type="tel"
+                            id="regPhone"
+                            class="w-full h-full rounded"
+                            :class="{ 'form-input--error': errorsR.phone }"
+                            v-model.trim="insertStudentDTOR.phone"
+                            placeholder="示例：13800138000"
+                            maxlength="11"
+                            @blur="checkPhoneF" />
+                    </div>
+                    <p class="text-red-600 mt-0" v-if="errorsR.phone">{{ errorsR.phone }}</p>
+                </div>
             </div>
 
-            <!-- 姓名输入 -->
-            <div class="form-group">
-                <label class="form-label" for="regName">姓名</label>
-                <input
-                    type="text"
-                    id="regName"
-                    class="form-input"
-                    :class="{ 'form-input--error': errorsR.name }"
-                    v-model.trim="insertStudentDTOR.name"
-                    placeholder="请输入真实姓名"
-                    @blur="checkNameF" />
-                <p class="error-text" v-if="errorsR.name">{{ errorsR.name }}</p>
+            <div class="flex justify-between items-center pb-2">
+                <!-- 学院选择 -->
+                <div class="flex flex-col pb-1 pr-2">
+                    <div><label class="form-label" for="regCollege">所属学院</label></div>
+                    <div class="lg:w-[300px] md:w-[200px] sm:w-[100px] h-12 py-1">
+                        <el-select
+                            id="regCollege"
+                            class="w-full h-full rounded"
+                            v-model="activeCollegeId"
+                            :disabled="!collegesAndMajorListR"
+                            :placeholder="!collegesAndMajorListR ? '暂无学院' : '请选择学院'">
+                            <el-option
+                                v-for="college in collegesAndMajorListR"
+                                :key="college.college?.id"
+                                :label="college.college?.name"
+                                :value="college.college?.id" />
+                        </el-select>
+                    </div>
+                </div>
+                <!-- 专业选择 -->
+                <div class="flex flex-col pb-1 pr-2">
+                    <div><label for="regMajor">所属专业</label></div>
+                    <div class="lg:w-[300px] md:w-[200px] sm:w-[100px] h-12 py-1">
+                        <el-select
+                            id="regMajor"
+                            class="w-full h-full rounded"
+                            :class="{ 'form-input--error': errorsR.stuMajorId }"
+                            v-model="insertStudentDTOR.stuMajorId"
+                            @change="checkMajorF"
+                            :disabled="!majorsR || majorsR.length === 0"
+                            :placeholder="
+                                !majorsR || majorsR.length === 0 ? '暂无专业' : '请选择专业'
+                            ">
+                            <el-option
+                                v-for="major in majorsR"
+                                :label="major.name"
+                                :key="major.id"
+                                :value="major.id"/>
+                        </el-select>
+                    </div>
+                    <p class="text-red-600 mt-0" v-if="errorsR.stuMajorId">
+                        {{ errorsR.stuMajorId }}
+                    </p>
+                </div>
             </div>
 
-            <!-- 加权成绩输入 -->
-            <div class="form-group">
-                <label class="form-label" for="regCourse">加权成绩</label>
-                <input
-                    type="number"
-                    id="regCourse"
-                    class="form-input"
-                    :class="{ 'form-input--error': errorsR.course }"
-                    v-model="insertStudentDTOR.course"
-                    min="0"
-                    max="100"
-                    step="0.01"
-                    placeholder="0-100，最多两位小数"
-                    @blur="checkCourseF" />
-                <p class="error-text" v-if="errorsR.course">{{ errorsR.course }}</p>
-            </div>
-
-            <!-- 手机号输入 -->
-            <div class="form-group">
-                <label class="form-label" for="regPhone">手机号</label>
-                <input
-                    type="tel"
-                    id="regPhone"
-                    class="form-input"
-                    :class="{ 'form-input--error': errorsR.phone }"
-                    v-model.trim="insertStudentDTOR.phone"
-                    placeholder="示例：13800138000"
-                    maxlength="11"
-                    @blur="checkPhoneF" />
-                <p class="error-text" v-if="errorsR.phone">{{ errorsR.phone }}</p>
-            </div>
-
-            <!-- 学院选择 -->
-            <div class="form-group">
-                <label class="form-label" for="regCollege">所属学院</label>
-                <select
-                    id="regCollege"
-                    class="form-select"
-                    v-model="majorsR"
-                    :disabled="!collegesAndMajorListR?.length">
-                    <option :value="[]" disabled>
-                        {{ !collegesAndMajorListR?.length ? '暂无学院' : '请选择学院' }}
-                    </option>
-                    <option
-                        v-for="college in collegesAndMajorListR"
-                        :key="college.college?.id"
-                        :value="college.majors">
-                        {{ college.college?.name }}
-                    </option>
-                </select>
-            </div>
-
-            <!-- 专业选择 -->
-            <div class="form-group">
-                <label class="form-label" for="regMajor">所属专业</label>
-                <select
-                    id="regMajor"
-                    class="form-select"
-                    :class="{ 'form-input--error': errorsR.stuMajorId }"
-                    v-model="insertStudentDTOR.stuMajorId"
-                    @change="checkMajorF"
-                    :disabled="majorsR.length === 0">
-                    <!-- <option value="" disabled>{{ majorsR.length === 0 ? '暂无专业' : '请选择专业' }}</option> -->
-                    <option v-for="major in majorsR" :key="major.id" :value="major.id">
-                        {{ major.name }}
-                    </option>
-                </select>
-                <p class="error-text" v-if="errorsR.stuMajorId">{{ errorsR.stuMajorId }}</p>
+            <div class="flex justify-between items-center pb-2">
+                <!-- 加权成绩输入 -->
+                <div class="flex flex-col pb=1">
+                    <div><label for="regCourse">加权成绩</label></div>
+                    <div class="lg:w-[300px] md:w-[200px] sm:w-[100px] h-12 py-1">
+                        <el-input
+                            type="number"
+                            id="regCourse"
+                            class="w-full h-full rounded"
+                            :class="{ 'form-input--error': errorsR.course }"
+                            v-model="insertStudentDTOR.course"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            placeholder="0-100，最多两位小数"
+                            @blur="checkCourseF" />
+                    </div>
+                    <p class="text-red-600 mt-0" v-if="errorsR.course">{{ errorsR.course }}</p>
+                </div>
+                <div class="flex flex-col pb-1 pr-2">
+                    <div class="lg:w-[300px] md:w-[200px] sm:w-[100px] h-12 py-1"></div>
+                </div>
             </div>
 
             <!-- 注册按钮 -->
-            <button type="submit" class="submit-btn" :disabled="Object.keys(errorsR).length > 0">
+            <el-button
+                plain
+                :disabled="Object.keys(errorsR).length > 0"
+                @click.stop="handleRegister">
                 <span v-if="isLoadingR">注册中...</span>
                 <span v-else>注册</span>
-            </button>
-        </form>
+            </el-button>
+        </el-form>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { validator } from '@/components/checkFormat/validator'
-import type { InsertStudentDTO, MajorForShowDTO } from '@/types/index.ts'
+import type { InsertStudentDTO } from '@/types/index.ts'
 import { CommonService } from '@/services/CommonService'
 
 interface ERRORInsertStudentDTO {
@@ -141,22 +171,24 @@ interface ERRORInsertStudentDTO {
     phone?: string
     stuMajorId?: string
 }
-
-const majorsR = ref<MajorForShowDTO[]>([])
-const initInsertStudentDTOR = () => ({
-    account: '',
-    password: '',
-    name: '',
-    course: 0,
-    phone: '',
-    stuMajorId: ''
-})
 // 表单状态
 const insertStudentDTOR = ref<InsertStudentDTO>({})
-insertStudentDTOR.value = initInsertStudentDTOR()
 const errorsR = ref<ERRORInsertStudentDTO>({})
-const { data: collegesAndMajorListR, isLoading: isLoadingR } =
-    CommonService.getAllCollegeAndMajorsService()
+const {
+    data: collegesAndMajorListR,
+    isLoading: isLoadingR,
+    suspense
+} = CommonService.getAllCollegeAndMajorsService()
+await suspense()
+const activeCollegeId = ref('')
+
+const majorsR = computed(
+    () =>
+        collegesAndMajorListR.value?.find((item) => item.college?.id === activeCollegeId.value)
+            ?.majors
+)
+watch(majorsR, () => (insertStudentDTOR.value.stuMajorId = ''))
+
 // 验证方法
 const checkAccountF = () => {
     const result = validator.checkAccount(insertStudentDTOR.value.account)
@@ -208,101 +240,9 @@ const handleRegister = async () => {
         await CommonService.registerService(insertStudentDTOR.value)
     } finally {
         //清空原本的注册信息
-        insertStudentDTOR.value = initInsertStudentDTOR()
+        // insertStudentDTOR.value = initInsertStudentDTOR()
+        Object.assign(insertStudentDTOR.value,{})
         isLoadingR.value = false
     }
 }
 </script>
-
-<style scoped>
-.register-form {
-    display: flex;
-    flex-direction: row; /* 水平排列 */
-    flex-wrap: wrap; /* 允许换行 */
-    gap: 16px;
-}
-
-.form-group {
-    /* width: 100%; */
-    flex: 0 0 calc(50% - 16px); /* 每行两个，减去gap的一半 */
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    gap: 6px;
-}
-
-.form-label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #374151;
-}
-
-.form-input,
-.form-select {
-    height: 44px;
-    padding: 0 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    font-size: 14px;
-    transition: all 0.2s ease;
-}
-
-.form-input:focus,
-.form-select:focus {
-    outline: none;
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
-}
-
-.form-input--error {
-    border-color: #ef4444 !important;
-}
-
-.password-icon {
-    position: absolute;
-    right: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #6b7280;
-    cursor: pointer;
-    font-size: 16px;
-}
-
-.password-icon:hover {
-    color: #10b981;
-}
-
-.error-text {
-    font-size: 12px;
-    color: #ef4444;
-    margin-top: -4px;
-}
-
-.submit-btn {
-    width: 100%;
-    height: 44px;
-    background-color: #3b82f6;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 8px;
-}
-
-.submit-btn:hover {
-    background-color: #2563eb;
-}
-
-.submit-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-}
-</style>

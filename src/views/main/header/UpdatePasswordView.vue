@@ -1,8 +1,8 @@
 <template>
-    <div class="center-container">
-        <el-card class="password-card">
+    <div class=" h-[90vh] bg-primary-bgc dark:bg-dark-bgc flex flex-col justify-center items-center">
+        <el-card class="w-[33vw]">
             <template #header>
-                <div class="card-header">
+                <div class="flex justify-center">
                     <span>修改密码</span>
                 </div>
             </template>
@@ -75,25 +75,3 @@ const handleUpdatePasswordConfirm = async () => {
     createElNotificationSuccess('密码更新成功')
 }
 </script>
-
-<style scoped>
-.center-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 80vh; /*确保容器至少和视口一样高*/
-}
-
-.password-card {
-    width: 33vw;
-    min-width: 400px; /* 最小宽度，避免在小屏幕上太小 */
-    max-width: 500px;
-}
-
-.card-header {
-    text-align: center;
-    font-size: 18px;
-    font-weight: bold;
-    color: #409eff;
-}
-</style>

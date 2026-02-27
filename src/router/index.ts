@@ -29,15 +29,11 @@ const routes = [
                 component: () => import('@/views/main/header/ShowSelfMessage.vue')
             },
             {
-                path: 'student',
+                path: 'student/:studentId',
                 name: 'student',
                 component: () => import('@/views/main/student/IndexView.vue'),
                 meta: { roles: [consty.STUDENT] },
                 children: [
-                    {
-                        path: '', // 默认重定向
-                        redirect: '/student/rootNode/apply'
-                    },
                     {
                         path: 'rootNode/:rootNodeId?/apply',
                         name: 'student-apply',

@@ -1,17 +1,17 @@
 <template>
-    <div class="apply-management">
+    <div class="relative pt-3">
         <!-- 根指标导航 -->
-        <div class="apply-list-container">
-            <div v-if="!activeApplies?.length" class="empty-state">
+        <div>
+            <div v-if="!activeApplies?.length">
                 <el-empty description="暂无申请记录" />
             </div>
-            <div v-else class="apply-list">
-                <el-card v-for="(apply, index) in activeApplies" :key="index">
-                    <el-row class="card-row">
+            <div v-else>
+                <el-card v-for="(apply, index) in activeApplies" :key="index" class="mb-2">
+                    <el-row class="pl-2">
                         <el-col
                             :span="9"
                             @click="handleFindFiles(apply.id || '')"
-                            class="apply-name">
+                            class="hover:text-blue-400 hover:cursor-pointer">
                             申请项:{{ apply.name }}
                         </el-col>
                         <el-col :span="3">
@@ -27,8 +27,7 @@
                                 :disabled="apply.status !== REJECTED"
                                 circle
                                 type="info"
-                                @click.stop="RejectReasonShow(apply.rejectReason || '')"
-                                class="reason-btn">
+                                @click.stop="RejectReasonShow(apply.rejectReason || '')">
                                 <el-icon><InfoFilled /></el-icon>
                             </el-button>
                         </el-col>
@@ -52,7 +51,7 @@
         </div>
 
         <el-button class="add-apply-btn" plain :icon="Plus" circle @click.stop="handleApplyAdd" />
-        <el-dialog v-model="showAddApplyDialog">
+        <el-dialog class="bg-primary-bgc px-10 pb-10" v-model="showAddApplyDialog">
             <ItemNode
                 :nodes="activeNodes || []"
                 v-if="showAddApplyDialog"
@@ -183,41 +182,10 @@ const handleConfirmAddApplyConfirm = async () => {
 </script>
 
 <style scoped>
-.apply-management {
-    padding: 20px;
-    position: relative;
-}
-
-.apply-list-container {
-    margin-top: 20px;
-    min-height: 300px;
-}
-
-.apply-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.card-row {
-    width: 100%;
-}
-
-.card-row .el-col {
-    padding: 10px;
+.el-col{
     display: flex;
     align-items: center;
 }
-
-.apply-name:hover {
-    color: rgb(0, 132, 255);
-    cursor: pointer;
-}
-
-.reason-btn {
-    padding: 0;
-}
-
 .add-apply-btn {
     position: fixed;
     right: 60px;
@@ -227,9 +195,5 @@ const handleConfirmAddApplyConfirm = async () => {
     z-index: 1001;
     font-size: 24px;
     box-shadow: var(--add-btn-shadow);
-}
-
-.selected-card {
-    border: 2px solid rgb(59, 106, 207) !important;
 }
 </style>

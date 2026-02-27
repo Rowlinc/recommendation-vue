@@ -45,7 +45,7 @@ export class CommonService {
                 path = '/college-admin'
                 break
             case STUDENT:
-                path = '/student'
+                path = `/student/${respData.id}`
                 break
             case TEACHER:
                 path = '/teacher'

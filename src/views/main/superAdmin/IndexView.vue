@@ -1,18 +1,17 @@
 <template>
-    <el-container class="layout-container">
+    <el-container class="h-[90vh] relative">
         <!-- 侧边栏 -->
-        <el-aside class="sidebar">
+        <el-aside class="bg-primary-asidebgc flex flex-col items-center sidebar">
             <!-- 无学院数据时的提示 -->
-            <div v-if="!colAndAdmin?.length" class="no-college-tip">暂无学院数据</div>
-            <el-menu v-else :default-active="currentCollegeIdR" @select="handleMenuSelect">
+            <div v-if="!colAndAdmin?.length" class="pt-[20px] bg-transparent text-primary-tc">暂无学院数据</div>
+            <el-menu v-else class="pt-5 text-primary-tc pb-8" :default-active="currentCollegeIdR" @select="handleMenuSelect">
                 <el-menu-item
                     v-for="college in colAndAdmin"
                     :key="college.college?.id"
-                    :index="college.college?.id"
-                    class="sidebar-menu-item">
+                    :index="college.college?.id">
                     <span>{{ college.college?.name }}</span>
                     <el-dropdown trigger="click" @command="handleCollegeChange">
-                        <el-icon class="setting-icon"><Setting /></el-icon>
+                        <el-icon class="text-primary-tc font-black"><Setting /></el-icon>
                         <template #dropdown>
                             <el-dropdown-item
                                 :command="{ action: 'delete', collegeId: college.college?.id }">
@@ -40,7 +39,7 @@
                 :cancel_func="handleChangeCollegeCancel"
                 :confirm_func="handleChangeCollegeSubmit"
                 @keydown.enter.prevent>
-                <el-form :model="changeCollegeForm" label-width="100px" class="add-college-form">
+                <el-form :model="changeCollegeForm" label-width="100px">
                     <!-- prop用来绑定表单item属性和验证规则,比如el-form绑定的表单叫form1,item绑定的prop是name,那么这个item就会绑定form1.name -->
                     <el-form-item label="学院名称:" prop="name">
                         <el-input
@@ -52,11 +51,9 @@
             </ChangeConfirm>
 
             <!-- 添加学院按钮 - 侧边栏底部 -->
-            <div class="sidebar-footer">
-                <el-button class="add-college-btn" @click="showAddCollegeDialog = true">
+                <el-button plain @click="showAddCollegeDialog = true">
                     添加学院
                 </el-button>
-            </div>
             <!-- 添加学院 -->
             <ChangeConfirm
                 title="添加学院"
@@ -65,7 +62,7 @@
                 :confirm_func="handleAddCollegeConfirm"
                 @keydown.enter.prevent>
                 <!-- 注意:model是elemplus属性不是v-model -->
-                <el-form class="add-college-form">
+                <el-form>
                     <el-form-item label="学院名称:">
                         <el-input
                             v-model="addCollegeName"
@@ -76,11 +73,11 @@
             </ChangeConfirm>
         </el-aside>
 
-        <el-main class="main-content">
+        <el-main class="bg-primary-bgc">
             <div v-if="!colAndAdmin">
                 <el-empty description="暂无学院数据,请先添加学院"></el-empty>
             </div>
-            <div v-else>
+            <div v-else class="pl-5">
                 <div v-if="!currentCollegeAndAdmin?.collegeAdmins?.length">
                     <el-empty description="该学院暂无管理员"></el-empty>
                 </div>
@@ -94,12 +91,11 @@
                             :sm="12"
                             :md="8"
                             :lg="6">
-                            <el-card class="cards-main">
+                            <el-card class="p-2 mb-2">
                                 <template #header>
                                     <span>{{ admin.name }}</span>
                                 </template>
                                 <el-row>
-                                    <!-- <el-col :span="24">姓名: {{ admin.name }}</el-col> -->
                                     <el-col :span="24">账号: {{ admin.account }}</el-col>
                                     <el-col :span="24">电话: {{ admin.phone }}</el-col>
                                 </el-row>
@@ -164,14 +160,6 @@
                             @blur="checkAccountF" />
                         <p v-if="addAdminErrorR.account">{{ addAdminErrorR.account }}</p>
                     </el-form-item>
-                    <!-- <el-form-item label="密码:" prop="password">
-                        <el-input
-                            v-model="addAdminForm.password"
-                            placeholder="请输入管理员密码"
-                            clearable
-                            @blur="checkPasswordF" />
-                        <p v-if="addAdminErrorR.password">{{ addAdminErrorR.password }}</p>
-                    </el-form-item> -->
                     <el-form-item label="电话号码:" prop="phone">
                         <el-input
                             v-model="addAdminForm.phone"
@@ -415,68 +403,18 @@ const handleAddAdminConfirm = async () => {
 </script>
 
 <style scoped>
-.layout-container {
-    height: 90vh;
-}
 /*侧边栏样式*/
 .sidebar {
-    padding-top: 5vh;
-    width: var(--left-nav-width);
-    background-color: var(--main-theme-color);
+    width: 14vw;
 }
 
-.no-college-tip {
-    background-color: var(--main-theme-color);
-    color: white;
-    padding: 20px;
-    text-align: center;
+.el-menu{
+    background-color: transparent;
 }
-
-.sidebar-menu-item {
-    background-color: var(--main-theme-color);
-    color: white;
+.el-menu-item.is-active{
+    background-color: var(--active-color);
+    color: black;
 }
-
-.sidebar-menu-item:hover {
-    background-color: var(--main-theme-change-color);
-}
-
-.sidebar-menu-item.is-active {
-    background-color: var(--main-theme-change-color);
-}
-
-.setting-icon {
-    color: white;
-}
-.sidebar-menu-item.is-active .setting-icon {
-    color: white !important;
-}
-
-.sidebar-footer {
-    padding: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    margin: auto;
-}
-
-.add-college-btn {
-    width: 100%;
-}
-
-.main-content {
-    padding: 40px;
-    background: #f9fafb;
-}
-
-h3 {
-    margin-bottom: 30px;
-}
-
-.cards-main {
-    min-width: 280px;
-    border-radius: 5px;
-    margin-bottom: 10px;
-}
-
 /* 添加按钮样式 */
 .add-button {
     position: fixed; /*固定位置不随浏览器滚动*/

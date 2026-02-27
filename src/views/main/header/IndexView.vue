@@ -1,15 +1,17 @@
 <template>
-    <el-row class="header-row">
-        <el-col :span="21" @click="backToMainPage" class="col-back">
-            <el-icon :style="{cursor:'pointer'}"><House /></el-icon>
+    <el-row class=" bg-primary-asidebgc dark:bg-dark-asidebgc  h-nav flex justify-between items-center px-4">
+        <el-col :span="3" @click="backToMainPage">
+            <el-icon class=" text-primary-tc dark:text-dark-tc text-4xl font-black cursor-pointer"><House /></el-icon>
         </el-col>
+        <el-col :span="18"></el-col>
         <!-- 工具栏 -->
-        <el-col :span="3" class="col-dropdown">
+        <el-col :span="3">
             <div>
-                <el-dropdown trigger="click" @command="toUtils" class="dropdown">
-                    <span>个人中心</span>
+                <el-dropdown trigger="click" @command="toUtils">
+                    <span class="text-primary-tc dark:text-dark-tc text-2xl font-bold border-none bg-none cursor-pointer"
+                    style="outline: none;">个人中心</span>
                     <template #dropdown>
-                        <el-dropdown-menu>
+                        <el-dropdown-menu >
                             <el-dropdown-item command="showSelfMessage">个人信息</el-dropdown-item>
                             <el-dropdown-item
                                 v-if="role !== consty.ADMIN"
@@ -29,19 +31,29 @@
 import router from '@/router'
 import { CommonService } from '@/services/CommonService'
 import * as consty from '@/services/Const'
+import { useUserStore } from '@/stores/UserStore'
 import { House } from '@element-plus/icons-vue'
+import { QueryClient, useQueryClient } from '@tanstack/vue-query'
+import { useRoute } from 'vue-router'
 
 const role = CommonService.getRole()
+const route=useRoute()
+const userStore=useUserStore()
+const queryClient=useQueryClient()
+
 const backToMainPage = () => {
     if (role === consty.TEACHER) {
         router.push('/teacher')
     } else if (role === consty.STUDENT) {
-        router.push('/student')
+        router.push(`/student/${route.params.studentId}`)
     } else if (role === consty.COADMIN) {
         router.push('/college-admin')
     } else if (role === consty.ADMIN) {
         router.push('/super-admin')
     }
+}
+const clearQuery=(queryClient:QueryClient)=>{
+    queryClient.clear()
 }
 const toUtils = (util: string) => {
     let path = ''
@@ -53,32 +65,11 @@ const toUtils = (util: string) => {
             path = '/settings'
             break
         case 'logout':
-            sessionStorage.clear()
+            userStore.clear()
+            clearQuery(queryClient)
             path = '/login'
             break
     }
     router.push(path)
 }
 </script>
-
-<style scoped>
-.header-row {
-    background-color: var(--main-theme-color);
-    height: 10vh;
-}
-.col-back {
-    color: white;
-    font-size: 35px;
-    padding: 10px;
-}
-.col-dropdown {
-    display: flex;
-    justify-content: center; /* 水平居中 */
-    align-items: center; /* 垂直居中 */
-    cursor: pointer;
-}
-.dropdown {
-    font-size: large;
-    color: white;
-}
-</style>

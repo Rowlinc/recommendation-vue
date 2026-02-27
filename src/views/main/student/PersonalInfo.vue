@@ -1,6 +1,6 @@
 <template>
-    <div>
-        <el-card>
+    <div class="flex justify-center items-center">
+        <el-card class=" w-1/2 mt-12">
             <el-form>
                 <el-form-item label="姓名:">
                     {{ studentMessage?.name }}

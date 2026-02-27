@@ -1,46 +1,47 @@
 <template>
     <div>
-        <form class="login-form" @submit.prevent="handleLoginF()">
+        <el-form class="flex flex-col justify-center items-center" >
             <!-- 账号输入 -->
-            <div class="form-group">
-                <label class="form-label" for="loginAccount">账号</label>
-                <div>
-                <input
+            <div class="flex flex-col pb-2">
+                <div><label for="loginAccount">账号:</label></div>
+                <div class="lg:w-[400px] md:w-[300px] sm:w-[100px] h-12 py-1">
+                <el-input
                     type="text"
                     id="loginAccount"
-                    class="form-input"
+                    class="h-full w-full rounded"
                     :class="{ 'form-input--error': errorsR.account }"
                     v-model.trim="userLoginDTOR.account"
                     placeholder="示例：2023211444"
-                    @blur="checkAccountF"/></div>
-                <p class="error-text" v-if="errorsR.account">{{ errorsR.account }}</p>
+                    @blur="checkAccountF"/>
+                </div>
+                <p class=" text-red-600 text-sm mt-0" v-if="errorsR.account">{{ errorsR.account }}</p>
             </div>
 
             <!-- 密码输入 -->
-            <div class="form-group">
-                <label class="form-label" for="loginPassword">密码</label>
-                <div class="password-container">
-                    <input
+            <div class="flex flex-col pb-4">
+                <div><label for="loginPassword">密码</label></div>
+                <div class=" lg:w-[400px] md:w-[300px] sm:w-[100px] h-12 py-1 relative">
+                    <el-input
                         :type="showPwdR ? 'text' : 'password'"
                         id="loginPassword"
-                        class="form-input"
+                        class="h-full w-full rounded "
                         :class="{ 'form-input--error': errorsR.password }"
                         v-model="userLoginDTOR.password"
                         placeholder="8-16位，含大小写字母和数字"
                         @blur="checkPasswordF" />
-                    <div class="password-icon" @click="showPwdR = !showPwdR">
-                        <Icon :icon="showPwdR ? 'mdi:eye-off' : 'mdi:eye'" />
-                    </div>
+                        <Icon class="absolute right-4 bottom-5 cursor-pointer"
+                        @click="showPwdR = !showPwdR"
+                        :icon="showPwdR ? 'mdi:eye-off' : 'mdi:eye'" />
                 </div>
-                <p class="error-text" v-if="errorsR.password">{{ errorsR.password }}</p>
+                <p class=" text-red-600 text-sm mt-0" v-if="errorsR.password">{{ errorsR.password }}</p>
             </div>
 
             <!-- 登录按钮 -->
-            <button type="submit" class="submit-btn" >
+            <el-button plain @click.stop="handleLoginF()">
                 <span v-if="isLoadingR">登录中...</span>
                 <span v-else>登录</span>
-            </button>
-        </form>
+            </el-button>
+        </el-form>
     </div>
 </template>
 
@@ -55,14 +56,8 @@ interface ERRORUserLoginDTO {
     password?: string
 }
 
-const initUserLoginDTO=()=>({
-    account: '',
-    password: ''
-})
-
 // 表单状态
 const userLoginDTOR = ref<UserLoginDTO>({})
-userLoginDTOR.value=initUserLoginDTO()
 
 const errorsR = ref<ERRORUserLoginDTO>({})
 const showPwdR = ref(false)
@@ -89,103 +84,10 @@ const handleLoginF = async () => {
     try {
         await CommonService.loginService(userLoginDTOR.value)
     } finally {
-        userLoginDTOR.value=initUserLoginDTO()
+        Object.assign(userLoginDTOR.value,{})
         isLoadingR.value = false
     }
     //登录成功后直接跳转无需清空登录信息
 }
 </script>
 
-<style scoped>
-.login-form {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.form-group {
-    width: 50%;
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 10px;
-}
-
-.form-label {
-    font-size: 15px;
-    color: black;
-}
-
-.form-input {
-    width: 100%;
-    height: 44px;
-    padding: 0 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    font-size: 14px;
-    transition: all 0.2s ease;
-}
-
-.form-input:focus {
-    outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-.form-input--error {
-    border-color: #ef4444 !important;
-}
-
-.password-container {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-}
-
-.password-icon {
-    position: absolute;
-    right: 14px;
-    top: 22px;
-    transform: translateY(-50%);
-    color: #6b7280;
-    cursor: pointer;
-    font-size: 16px;
-}
-
-.password-icon:hover {
-    color: #3b82f6;
-}
-
-.error-text {
-    font-size: 12px;
-    color: #ef4444;
-    margin-top: 0px;
-}
-
-.submit-btn {
-    width: 50%;
-    height: 44px;
-    background-color: #3b82f6;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 8px;
-}
-
-.submit-btn:hover {
-    background-color: #2563eb;
-}
-
-.submit-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-}
-</style>

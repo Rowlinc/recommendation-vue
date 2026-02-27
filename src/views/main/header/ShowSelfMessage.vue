@@ -1,6 +1,6 @@
 <template>
-    <div class="message-container">
-        <el-card class="message-card">
+    <div class=" h-[90vh] bg-primary-bgc dark:bg-dark-bgc flex flex-col justify-center items-center">
+        <el-card>
             <template #header>
                 <span>用户信息</span>
             </template>
@@ -17,16 +17,3 @@
 import { useUserStore } from '@/stores/UserStore'
 const userS=useUserStore().userS
 </script>
-<style scoped>
-.message-container{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 80vh;
-}
-.message-card{
-    width: 33vw;
-    min-width: 400px; /* 最小宽度，避免在小屏幕上太小 */
-    max-width: 500px;
-}
-</style>

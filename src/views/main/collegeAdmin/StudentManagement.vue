@@ -89,14 +89,14 @@ const buttonType_verified = computed(() => {
     if (showUnverified.value) return { opacity: 0.5 }
     else return { opacity: 1 }
 })
-watch([activeBroadId,activeMajorId], () => {
+watch([activeBroadId,activeMajorId], ([newB],[oldB]) => {
     showUnverified.value = true
+    if(newB!==oldB)router.push(`/college-admin/${activeBroadId.value}/major`)
 })
 
 //*进入申请核查组件
 const toStudentApply = (studentId: string) => {
-    const path: string = route.path
-    router.push(`${path}/${studentId}/apply`)
+    router.push(`/college-admin/${activeBroadId.value}/major/${activeMajorId.value}/student/${studentId}/apply`||'/college-admin/major')
 }
 </script>
 <style scoped>

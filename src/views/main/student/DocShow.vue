@@ -1,16 +1,14 @@
 <template>
-    <div class="doc-container">
+    <div class="relative pt-3">
         <div>{{ activeApplyName }}</div>
         <el-divider />
         <!-- 显示文件 -->
         <div>
-            <el-card v-for="(doc, index) in docs" :key="index" class="doc-card">
+            <el-card v-for="(doc, index) in docs" :key="index" class="pl-3">
                 <el-row>
                     <el-col :span="22">
-                        <div @click.stop="openFile(doc.id || '')" class="doc-name">
-                            <div>
+                        <div @click.stop="openFile(doc.id || '')" class="hover:text-blue-400 hover:cursor-pointer">
                                 <el-icon><Document /></el-icon>
-                            </div>
                             {{ doc.name }}
                         </div>
                     </el-col>
@@ -43,7 +41,7 @@
             :cancel_func="() => (showUploadDocDialog = false)"
             :confirm_func="handleUploadDocConfirm"
             @keydown.prevent>
-            <div class="upload-container">
+            <div class="flex justify-center">
                 <el-upload
                     v-model:file-list="fileList"
                     :limit="1"
@@ -51,8 +49,8 @@
                     :auto-upload="false"
                     :on-error="() => createMessageDialog('添加失败!请重新添加')"
                     class="simple-upload">
-                    <p>tips:点击上传文件,文件大小不得超过{{ FILE_MAX_SIZE / 1024 / 1024 }}MB</p>
-                    <p>仅支持上传单个文件</p>
+                    <div class="pt-4">tips:点击上传文件,文件大小不得超过{{ FILE_MAX_SIZE / 1024 / 1024 }}MB</div>
+                    <div>仅支持上传单个文件</div>
                     <template #trigger>
                         <el-button plain class="upload-doc-btn">
                             <el-icon class="upload-icon"><Plus /></el-icon>
@@ -159,25 +157,9 @@ const handleDeleteDocConfirm = async () => {
 </script>
 
 <style scoped>
-.doc-container {
-    position: relative;
-    padding: 30px;
-}
-.doc-card {
-    padding-left: 20px;
-    margin-bottom: 10px;
-}
-
-.doc-card div {
+.el-col{
     display: flex;
     align-items: center;
-}
-.doc-name {
-    font-size: 18px;
-}
-.doc-name:hover {
-    color: rgb(24, 156, 217);
-    cursor: pointer;
 }
 .add-doc-btn {
     position: fixed;
@@ -188,11 +170,6 @@ const handleDeleteDocConfirm = async () => {
     font-size: 24px;
     z-index: 1001;
     box-shadow: var(--add-btn-shadow);
-}
-
-.upload-container {
-    display: flex;
-    justify-content: center;
 }
 .simple-upload {
     display: flex;
@@ -208,33 +185,4 @@ const handleDeleteDocConfirm = async () => {
     border: 1px solid rgb(70, 67, 67);
 }
 
-/* 简单美化：圆角、阴影、间距 */
-.simple-upload :deep(.el-upload-list) {
-    margin-top: 12px;
-}
-
-.simple-upload :deep(.el-upload-list__item) {
-    border-radius: 6px;
-    padding: 8px 12px;
-    margin-bottom: 8px;
-    border: 1px solid #898a8b;
-    transition: all 0.3s;
-}
-
-.simple-upload :deep(.el-upload-list__item:hover) {
-    border-color: #409eff;
-    background-color: #f0f9ff;
-    box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
-}
-
-/* 美化删除按钮 */
-.simple-upload :deep(.el-upload-list__item .el-icon--close) {
-    color: #f56c6c;
-    font-size: 16px;
-}
-
-.simple-upload :deep(.el-upload-list__item .el-icon--close:hover) {
-    background-color: #fee;
-    border-radius: 50%;
-}
 </style>

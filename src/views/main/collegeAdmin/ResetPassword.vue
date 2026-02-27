@@ -1,9 +1,9 @@
 <template>
-    <div class="reset-password-container">
-        <div class="reset-form">
+    <div class="pt-[50px] flex justify-center">
+        <div class="w-1/2">
             <el-form>
                 <el-form-item label="用户账号:">
-                    <el-input v-model="resetPasswordAccount" />
+                    <el-input v-model="resetPasswordAccount" class="mb-3"/>
                     <span><el-button :disabled="!activBroadId" @click="handlePasswordReset">重置密码</el-button></span>
                 </el-form-item>
             </el-form>
@@ -62,14 +62,3 @@ const handleResetPasswordConfirm = async () => {
     createElNotificationSuccess('重置成功')
 }
 </script>
-<style scoped>
-.reset-password-container {
-    padding-top: 50px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.reset-form {
-    width: 50%;
-}
-</style>

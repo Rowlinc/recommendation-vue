@@ -1,5 +1,5 @@
 <template>
-    <div class="teacher-container">
+    <div class="mt-2 relative">
         <el-button-group class="show-teacher-btn">
             <el-button
                 size="small"
@@ -29,7 +29,7 @@
                 :xl="4">
                 <el-card>
                     <template #header>
-                        <div class="teacher-card-header">
+                        <div class="flex justify-between items-center">
                             <span>{{ teacher.name }}</span>
                             <el-button-group>
                                 <el-button
@@ -447,12 +447,6 @@ const handleChangeTeacherConfirm = async () => {
 </script>
 
 <style scoped>
-.teacher-container {
-    margin-top: 20px;
-    position: relative;
-    min-height: 300px;
-}
-
 .show-teacher-btn {
     position: fixed;
     top: 110px;
