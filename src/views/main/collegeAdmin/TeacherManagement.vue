@@ -1,5 +1,5 @@
 <template>
-    <div class="mt-2 relative">
+    <div class="mt-2">
         <el-button-group class="show-teacher-btn">
             <el-button
                 size="small"

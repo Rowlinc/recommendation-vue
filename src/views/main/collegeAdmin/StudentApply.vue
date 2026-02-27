@@ -1,6 +1,6 @@
 <template>
-    <div class="student-apply-container">
-        <el-button type="warning" @click="returnToMajor" :style="{'margin-bottom':'10px'}">返回</el-button>
+    <div>
+        <el-button type="warning" @click="returnToMajor" class="mb-3">返回</el-button>
         <div v-if="studentAllMessage">
             <el-card class="final-submit-container">
                 <el-row>
@@ -56,12 +56,12 @@
                 :cancel_func="handleFinalScoreCancel"
                 :confirm_func="handleFinalScoreConfirm"
                 @keydown.enter.prevent>
-                <el-card :style="{ 'margin-bottom': '10px' }">
-                    <div :style="{ 'padding-bottom': '10px' }">分数规则评定为:</div>
+                <el-card class="mb-5">
+                    <div class="pb-5">分数规则评定为:</div>
                     <div
                         v-for="(rule, index) in rules"
                         :key="index"
-                        :style="{ 'padding-bottom': '10px' }">
+                        class="pb-5">
                         {{ rule.name }}
                         <el-input-number
                         v-model="arr[index]"
@@ -72,10 +72,10 @@
                         />
                         *{{ rule.proportion }}{{ `(${rule.description})` }}
                     </div>
-                    <div :style="{color:'red'}">推免材料总分为:{{ activeSumCourse }}</div>
-                    <div :style="{color:'red'}">加权分数为:{{ studentAndAppliesAndDocs?.course }}</div>
+                    <div class=" text-red-500">推免材料总分为:{{ activeSumCourse }}</div>
+                    <div class=" text-red-500">加权分数为:{{ studentAndAppliesAndDocs?.course }}</div>
                 </el-card>
-                <div>总分为:{{ sumScore }}</div>
+                <div class="mb-2">总分为:{{ sumScore }}</div>
                 <el-form :model="finalScoreForm">
                     <!-- <el-form-item label="核验分数" prop="score" required>
                         <el-input-number
@@ -96,10 +96,11 @@
                 </el-form>
             </ChangeConfirm>
         </div>
-        <div class="score-container">
-            <div class="left-panel">
-                <div class="indicator-tree">
+        <div class="flex gap-8 pt-3 h-full">
+            <div class=" shadow-md flex flex-col flex-1 h-full min-width-400px">
+                <div class=" overflow-auto p-5">
                     <el-tree
+                    class="node-tree"
                         :data="nodes"
                         node-key="id"
                         :props="treePropConfig"
@@ -107,9 +108,8 @@
                         @node-click="handleNodeClick"
                         :expand-on-click="true">
                         <template #default="{ data }">
-                            <div class="tree-node-content">
-                                <div class="node-info">
-                                    <span class="node-name">{{ data.name }}</span>
+                                <div class="flex-wrap items-center gap-3">
+                                    <span>{{ data.name }}</span>
                                     <el-tag size="small" type="info">
                                         最大分数: {{ data.maxCourse }}
                                     </el-tag>
@@ -123,7 +123,6 @@
                                         <el-icon><InfoFilled /></el-icon>
                                     </el-tooltip>
                                 </div>
-                            </div>
                         </template>
                     </el-tree>
                 </div>
@@ -136,10 +135,10 @@
                 </div>
             </div>
 
-            <div class="right-panel">
-                <el-card>
-                    <div :style="{ 'padding-bottom': '20px' }">
-                        <div class="title-item">
+            <div class=" shadow-md flex flex-col flex-1 overflow-auto min-width-400px">
+                <el-card class="mb-8">
+                    <div>
+                        <div class="flex justify-between">
                             <span>{{ activeApplyAndDocs?.apply?.name }}</span>
                             <el-tag
                                 v-if="activeApplyAndDocs?.apply?.name"
@@ -212,16 +211,17 @@
                             </el-form-item>
                         </el-form>
                     </ChangeConfirm>
-                    <el-card
+                </el-card>
+                <div
                         v-for="(doc, index) in activeApplyAndDocs?.docs"
                         :key="index"
-                        :style="{ 'margin-bottom': '10px' }">
-                        <div class="doc-name" @click="openFile(doc.id || '')">
+                        class="mb-5 ml-8 text-xl">
+                        <div class="hover:text-blue-500 hover:cursor-pointer  flex items-center" @click="openFile(doc.id || '')">
+                            <span class="mr-5">{{ index+1 }}</span>
                             <el-icon><User /></el-icon>
-                            {{ doc.name }}
+                            <span>{{ doc.name }}</span>
                         </div>
-                    </el-card>
-                </el-card>
+                    </div>
             </div>
         </div>
     </div>
@@ -493,93 +493,10 @@ const handleFinalScoreConfirm = async () => {
     display: flex;
     align-items: center;
 }
-.score-container {
-    display: flex;
-    flex: 1; /*填满父容器剩余所有空间*/
-    gap: 20px; /*子元素间距*/
-    padding-top: 20px;
-}
-
-.left-panel,
-.right-panel {
-    border-radius: 4px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex: 1;
-    flex-direction: column; /*主轴方向垂直*/
-    overflow: auto; /*溢出时显示滚动条*/
-    min-width: 400px;
-}
-
-.title-item {
-    padding-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    background: #e5e1e1;
-}
-
-.panel-header h3 {
-    margin: 0;
-    font-size: 16px;
-    color: black;
-}
-
-.indicator-tree {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-    position: relative;
-}
-
-.tree-node-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 8px 0;
-}
-
-.node-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 2px;
-    flex-wrap: wrap;
-}
-
-.node-name {
-    font-weight: 500;
-    color: #333;
-    margin-right: 8px;
-}
-
-.node-actions {
-    display: flex;
-    gap: 8px;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
 :deep(.el-tree-node__content) {
     height: auto;
     min-height: 40px;
     padding: 8px 0;
-}
-
-:deep(.el-tree-node__content:hover) .node-actions {
-    opacity: 1;
-}
-
-.doc-name:hover {
-    color: var(--name-hover-color);
-    cursor: pointer;
+    color: black;
 }
 </style>

@@ -1,22 +1,23 @@
 <template>
-    <div class="content-container">
+    <div class="flex gap-10">
         <!-- 左侧指标点部分 -->
-        <div class="left-panel">
-            <div class="panel-header">
+        <div class=" shadow-md flex flex-col flex-1 h-full min-width-400px mb-5">
+            <div class=" bg-gray-200 pl-10">
                 <h3>指标点管理</h3>
             </div>
-            <div class="indicator-tree">
+            <div class="p-5">
                 <el-tree
                     :data="activeNodes"
                     node-key="id"
                     :props="treePropConfig"
                     :default-expanded-keys="activeExpandedKeys"
                     @node-click="handleNodeClick"
-                    :expand-on-click-node="true">
+                    :expand-on-click-node="true"
+                    class="mb-5">
                     <template #default="{ data }">
-                        <div class="tree-node-content">
-                            <div class="node-info">
-                                <span class="node-name">{{ data.name }}</span>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class=" flex flex-wrap">{{ data.name }}</span>
                                 <el-tag size="small" v-if="data.maxCourse!==0" type="info">
                                     最大分数: {{ data.maxCourse }}
                                 </el-tag>
@@ -109,7 +110,7 @@
                     </template>
                 </el-tree>
                 <!-- 根节点添加按钮 -->
-                <div class="add-root-node">
+                <div class="flex justify-center">
                     <el-button type="primary" :disabled="!activeBroadId" plain @click="handleNodeAdd(null)">
                         添加根节点
                     </el-button>
@@ -159,10 +160,10 @@
         </div>
 
         <!-- 右侧规则部分 -->
-        <div class="right-panel">
-            <div class="panel-header">
+        <div class=" shadow-md flex flex-col flex-1 h-full min-width-400px mb-5">
+            <div class="flex justify-between items-center pr-5 bg-gray-200 pl-10 mb-5">
                 <h3>计分规则管理</h3>
-                <div class="header-actions">
+                <div>
                     <el-button
                         :disabled="activeRules.length === 0"
                         type="danger"
@@ -177,12 +178,12 @@
                 :cancel_func="handleClearRuleCancel"
                 :confirm_func="handleClearRuleConfirm" />
 
-            <div class="rules-container">
+            <div class="px-3">
                 <!-- 规则项卡片列表 -->
-                <div class="rules-list" v-if="activeRules.length !== 0">
-                    <el-card v-for="(rule, index) in activeRules" :key="index" class="rule-card">
+                <div v-if="activeRules.length !== 0">
+                    <el-card v-for="(rule, index) in activeRules" :key="index"  class="mb-5">
                         <template #header>
-                            <div class="rule-card-header">
+                            <div>
                                 <span>规则项 {{ index + 1 }}:{{ rule.name }}</span>
                             </div>
                         </template>
@@ -192,10 +193,10 @@
                 </div>
 
                 <!-- 要添加的临时规则项 -->
-                <div class="rules-list" v-if="activeRules.length === 0">
-                    <el-card v-for="(rule, index) in tempRules" :key="index" class="rule-card">
+                <div v-if="activeRules.length === 0">
+                    <el-card v-for="(rule, index) in tempRules" :key="index" class="mb-5">
                         <template #header>
-                            <div class="rule-card-header">
+                            <div class="flex justify-between items-center">
                                 <span>规则项 {{ index + 1 }}:{{ rule.name }}</span>
                                 <el-button
                                     type="danger"
@@ -212,7 +213,7 @@
 
                 <!-- 添加规则项按钮 -->
                 <div
-                    class="add-rule-btn"
+                    class="mb-5 flex justify-center"
                     v-if="activeRules.length === 0">
                     <el-button type="primary" :disabled="!activeBroadId" @click="showAddRuleDialog = true" >添加规则项</el-button>
                 </div>
@@ -249,7 +250,7 @@
                 </ChangeConfirm>
             </div>
             <!-- 提交规则项添加 -->
-            <div class="submit-section">
+            <div class="flex justify-center items-center my-3">
                 <el-button
                     :disabled="activeRules.length !== 0 || tempRules.length === 0"
                     @click="handleAddRuleSubmit"
@@ -535,67 +536,6 @@ const handleChangeNodeConfirm = async () => {
 </script>
 
 <style scoped>
-.content-container {
-    display: flex;
-    flex: 1; /*填满父容器剩余所有空间*/
-    gap: 20px; /*子元素间距*/
-    padding-top: 20px;
-}
-
-.left-panel,
-.right-panel {
-    border-radius: 4px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex: 1;
-    flex-direction: column; /*主轴方向垂直*/
-    overflow: auto; /*溢出时显示滚动条*/
-    min-width: 400px;
-}
-
-.panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    background: #e5e1e1;
-}
-
-.panel-header h3 {
-    margin: 0;
-    font-size: 16px;
-    color: black;
-}
-
-.indicator-tree {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-    position: relative;
-}
-
-.tree-node-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 8px 0;
-}
-
-.node-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 2px;
-    flex-wrap: wrap;
-}
-
-.node-name {
-    font-weight: 500;
-    color: #333;
-    margin-right: 8px;
-}
-
 .node-actions {
     display: flex;
     gap: 8px;
@@ -607,73 +547,10 @@ const handleChangeNodeConfirm = async () => {
     height: auto;
     min-height: 40px;
     padding: 8px 0;
+    color: black;
 }
 
 :deep(.el-tree-node__content:hover) .node-actions {
     opacity: 1;
-}
-
-.add-root-node {
-    padding: 20px 0 0 0;
-    text-align: center;
-    border-top: 1px dashed #e8e8e8;
-    margin-top: 20px;
-}
-
-.rules-container {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-}
-
-.rules-list {
-    display: grid;
-    gap: 20px;
-    margin-bottom: 20px;
-}
-
-.rule-card {
-    transition: all 0.3s;
-}
-
-.rule-card:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.rule-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.rule-form {
-    margin: -20px 0;
-}
-
-:deep(.el-form-item) {
-    margin-bottom: 16px;
-}
-
-:deep(.el-form-item:last-child) {
-    margin-bottom: 0;
-}
-
-.proportion-tip {
-    font-size: 12px;
-    color: #999;
-    margin-left: 8px;
-}
-
-.add-rule-btn {
-    margin-top: 0;
-    text-align: center;
-}
-
-.submit-section {
-    padding: 20px;
-    text-align: center;
-    border-top: 1px solid #e8e8e8;
 }
 </style>

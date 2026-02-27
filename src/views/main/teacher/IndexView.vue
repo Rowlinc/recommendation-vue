@@ -20,7 +20,7 @@
 
         <!-- 主内容区 -->
         <el-main>
-            <div class="bg-primary-bgc">
+            <div class="bg-primary-bgc h-full w-full flex flex-col">
                 <div>
                     <div v-if="!broadsAndMajors">
                         <el-empty description="暂无大类信息"></el-empty>
@@ -32,7 +32,7 @@
                         <el-tab-pane name="majorManagement" label="专业管理"></el-tab-pane>
                     </el-tabs>
                 </div>
-                <div>
+                <div class=" flex-1">
                     <router-view></router-view>
                 </div>
             </div>
