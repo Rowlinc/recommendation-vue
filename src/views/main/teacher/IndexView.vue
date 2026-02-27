@@ -1,5 +1,6 @@
 <template>
     <el-container class="h-[90vh] relative">
+        <a-i-helper/>
         <!-- 左侧导航栏 -->
         <el-aside class=" sidebar bg-primary-asidebgc flex flex-col items-center">
             <div v-if="!broadsAndMajors?.length" class="pt-[20px] bg-transparent text-primary-tc">当前暂无大类</div>
@@ -45,6 +46,7 @@ import { useUserStore } from '@/stores/UserStore'
 import { ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { TeacherService } from '@/services/TeacherService'
+import AIHelper from '@/views/aihelp/AIHelper.vue'
 const router = useRouter()
 const route = useRoute()
 const userS = useUserStore().userS

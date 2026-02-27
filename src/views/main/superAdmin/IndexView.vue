@@ -1,5 +1,6 @@
 <template>
     <el-container class="h-[90vh] relative">
+        <AIHelper/>
         <!-- 侧边栏 -->
         <el-aside class="bg-primary-asidebgc flex flex-col items-center sidebar">
             <!-- 无学院数据时的提示 -->
@@ -182,6 +183,7 @@ import { ref, computed } from 'vue'
 import { createElNotificationSuccess, createMessageDialog } from '@/components/message'
 import ChangeConfirm from '@/components/changeData/ChangeConfirm.vue'
 import { validator } from '@/components/checkFormat/validator'
+import AIHelper from '@/views/aihelp/AIHelper.vue'
 
 const { data: colAndAdmin, suspense } = SuperAdminService.getAllCollegesAndAdminsService()
 //实际获取数据

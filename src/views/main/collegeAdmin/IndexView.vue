@@ -1,5 +1,6 @@
 <template>
     <el-container class="h-[90vh] relative">
+        <AIHelper/>
         <!-- 左侧导航栏 -->
         <el-aside class="sidebar bg-primary-asidebgc flex flex-col items-center">
             <div v-if="!broadsAndMajors?.length" class="pt-[20px] bg-transparent text-primary-tc">当前暂无大类</div>
@@ -100,6 +101,7 @@ import ChangeConfirm from '@/components/changeData/ChangeConfirm.vue'
 import { validator } from '@/components/checkFormat/validator'
 import { createElNotificationSuccess, createMessageDialog } from '@/components/message'
 import { CollegeAdminService } from '@/services/CollegeAdminService'
+import AIHelper from '@/views/aihelp/AIHelper.vue'
 import { Setting } from '@element-plus/icons-vue'
 import type { TabsPaneContext } from 'element-plus'
 import { computed, ref, watch } from 'vue'

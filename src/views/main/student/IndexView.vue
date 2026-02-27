@@ -1,5 +1,6 @@
 <template>
     <el-container class=" h-[90vh]">
+        <AIHelper/>
         <!-- 左侧导航 -->
         <el-aside class="bg-primary-asidebgc sidebar">
             <el-menu class=" pt-5 bg-primary-asidebgc" :default-active="activeMenu" @select="handleMenuSelect">
@@ -31,6 +32,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Document, User } from '@element-plus/icons-vue'
 import { StudentService } from '@/services/StudentService'
 import { useUserStore } from '@/stores/UserStore'
+import AIHelper from '@/views/aihelp/AIHelper.vue'
 
 //获取路由信息
 const route = useRoute()

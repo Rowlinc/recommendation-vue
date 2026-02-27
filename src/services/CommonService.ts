@@ -103,4 +103,9 @@ export class CommonService {
             enabled: enabled
         })
     }
+
+    static aiAnswer = async (question: string)=>{
+        const response=await axios.get(`http://localhost:8083/api/ai-answer/${question}`)
+        return response.data
+    }
 }
